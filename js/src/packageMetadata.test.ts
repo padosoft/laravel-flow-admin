@@ -7,7 +7,7 @@ const pkg = JSON.parse(readFileSync(join(import.meta.dirname, '..', 'package.jso
 describe('npm metadata', () => {
   it('is release-ready', () => {
     expect(pkg.name).toBe('@padosoft/flow-studio');
-    expect(pkg.version).toMatch(/^1\.\d+\.\d+$/);
+    expect(pkg.version).toMatch(/^3\.\d+\.\d+$/);
     expect(pkg.license).toBe('Apache-2.0');
     expect(pkg.publishConfig.registry).toBe('https://npm.pkg.github.com');
     expect(pkg.peerDependencies.react).toBe('^19.0.0');

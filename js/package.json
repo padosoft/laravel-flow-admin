@@ -1,12 +1,12 @@
 {
   "name": "@padosoft/flow-studio",
-  "version": "1.1.0",
+  "version": "3.0.0",
   "description": "Visual editor (palette, canvas, JSON-schema inspector, nested AND/OR conditions) and run viewer for padosoft/laravel-flow graphs. React 19 + TypeScript.",
   "license": "Apache-2.0",
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/padosoft/laravel-flow-studio.git",
+    "url": "git+https://github.com/padosoft/laravel-flow-admin.git",
     "directory": "js"
   },
   "publishConfig": {

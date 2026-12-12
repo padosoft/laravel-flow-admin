@@ -1,8 +1,8 @@
-# Agent instructions — `padosoft/laravel-flow-studio`
+# Agent instructions — `padosoft/laravel-flow-admin`
 
 One repository, two products:
 
-- `src/` — Laravel package `padosoft/laravel-flow-studio` (namespace `Padosoft\LaravelFlowStudio\`).
+- `src/` — Laravel package `padosoft/laravel-flow-admin` (namespace `Padosoft\LaravelFlowStudio\`).
   **JSON API only**: 8 routes under `config('flow-studio.prefix')` (default `flow-studio/api`).
   No views, no Blade, no served assets. Authorization and the node catalog come from the host
   through `Contracts\StudioAuthorizer` and `Contracts\NodeCatalog`; the default authorizer denies everything.

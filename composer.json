@@ -1,5 +1,5 @@
 {
-    "name": "padosoft/laravel-flow-studio",
+    "name": "padosoft/laravel-flow-admin",
     "description": "JSON API for the padosoft/laravel-flow visual Studio: catalog, versioned definitions with optimistic checksums, dry-run, run detail with highlighted path, retry and node rerun. Pairs with the @padosoft/flow-studio React package.",
     "keywords": [
         "laravel",

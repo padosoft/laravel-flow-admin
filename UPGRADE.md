@@ -1,6 +1,6 @@
 # Upgrade Guide
 
-## From `padosoft/laravel-flow-admin` 2.x to `padosoft/laravel-flow-studio` 1.0
+## From `padosoft/laravel-flow-admin` 2.x to 3.0 (Laravel Flow Studio)
 
 1.0 is a rewrite, not an in-place upgrade. The 2.x Blade/Alpine admin panel is gone: the Laravel package now only exposes a JSON API, and the screens are React components from `@padosoft/flow-studio` that the host mounts in its own pages.
 
@@ -9,8 +9,7 @@
 1. Upgrade the core to `padosoft/laravel-flow` ^3.0 (see its own UPGRADE guide) and enable persistence if you use run views, retry or re-run.
 2. Swap the package:
    ```bash
-   composer remove padosoft/laravel-flow-admin
-   composer require padosoft/laravel-flow-studio
+   composer require padosoft/laravel-flow-admin:^3.0
    php artisan vendor:publish --tag=flow-studio-config
    ```
 3. Delete `config/flow-admin.php` and any published `flow-admin` views or assets (`resources/views/vendor/flow-admin`, `public/vendor/flow-admin`).
@@ -22,7 +21,7 @@
 
 | 2.x | 1.0 |
 |---|---|
-| `padosoft/laravel-flow-admin` | `padosoft/laravel-flow-studio` (Composer) + `@padosoft/flow-studio` (npm) |
+| `padosoft/laravel-flow-admin` 2.x (Blade + Alpine) | `padosoft/laravel-flow-admin` 3.x (Composer, JSON routes) + `@padosoft/flow-studio` (npm, React) |
 | `config/flow-admin.php` (`prefix`, `middleware`, `adapter`, `authorizer`, `polling_interval_ms`, `theme_default`, `step_viz_default`) | `config/flow-studio.php` (`prefix`, `middleware`, `authorizer`, `catalog`, `presenter`, `output_preview_bytes`, `dry_run_throttle`) |
 | `Contracts\ActionAuthorizer` | `Contracts\StudioAuthorizer` (one method per action, deny-all default) |
 | `Contracts\ReadModel` and its adapters / DTOs | removed: the package reads the core directly through its public API |
