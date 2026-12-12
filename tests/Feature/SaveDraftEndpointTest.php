@@ -39,15 +39,15 @@ final class SaveDraftEndpointTest extends TestCase
     public function it_saves_a_new_draft_and_returns_the_checksum(): void
     {
         $this->allowAll();
-        $this->seedDefinition('ferie', published: 1);
+        $this->seedDefinition('rimborsi', published: 1);
 
-        $response = $this->putDraft('ferie', $this->validGraph(label: 'changed'), $this->latestStored('ferie')->checksum)
+        $response = $this->putDraft('rimborsi', $this->validGraph(label: 'changed'), $this->latestStored('rimborsi')->checksum)
             ->assertOk()
             ->assertJsonPath('changed', true)
             ->assertJsonPath('version', 2);
 
-        $this->assertSame($this->latestStored('ferie')->checksum, $response->json('checksum'));
-        $this->assertSame('draft', $this->latestStored('ferie')->status);
+        $this->assertSame($this->latestStored('rimborsi')->checksum, $response->json('checksum'));
+        $this->assertSame('draft', $this->latestStored('rimborsi')->status);
     }
 
     #[Test]
@@ -62,38 +62,38 @@ final class SaveDraftEndpointTest extends TestCase
     public function draft_with_stale_base_checksum_returns_409(): void
     {
         $this->allowAll();
-        $this->seedDefinition('ferie', draft: 1);
-        $current = $this->latestStored('ferie')->checksum;
+        $this->seedDefinition('rimborsi', draft: 1);
+        $current = $this->latestStored('rimborsi')->checksum;
 
-        $this->putDraft('ferie', $this->validGraph(label: 'other tab'), 'stale')
+        $this->putDraft('rimborsi', $this->validGraph(label: 'other tab'), 'stale')
             ->assertStatus(409)
             ->assertJsonPath('code', 'checksum_superato')
             ->assertJsonPath('currentChecksum', $current)
             ->assertJsonStructure(['message']);
 
-        $this->assertSame(1, $this->latestStored('ferie')->version);
+        $this->assertSame(1, $this->latestStored('rimborsi')->version);
     }
 
     #[Test]
     public function a_null_base_on_an_existing_definition_is_a_conflict(): void
     {
         $this->allowAll();
-        $this->seedDefinition('ferie', draft: 1);
+        $this->seedDefinition('rimborsi', draft: 1);
 
-        $this->putDraft('ferie', $this->validGraph(label: 'x'), null)->assertStatus(409);
+        $this->putDraft('rimborsi', $this->validGraph(label: 'x'), null)->assertStatus(409);
     }
 
     #[Test]
     public function the_second_of_two_tabs_saving_from_the_same_base_gets_409(): void
     {
         $this->allowAll();
-        $this->seedDefinition('ferie', draft: 1);
-        $base = $this->latestStored('ferie')->checksum;
+        $this->seedDefinition('rimborsi', draft: 1);
+        $base = $this->latestStored('rimborsi')->checksum;
 
-        $this->putDraft('ferie', $this->validGraph(label: 'tab A'), $base)->assertOk();
-        $this->putDraft('ferie', $this->validGraph(label: 'tab B'), $base)->assertStatus(409);
+        $this->putDraft('rimborsi', $this->validGraph(label: 'tab A'), $base)->assertOk();
+        $this->putDraft('rimborsi', $this->validGraph(label: 'tab B'), $base)->assertStatus(409);
 
-        $this->assertSame('tab A', $this->latestStored('ferie')->graph['metadata']['label']);
+        $this->assertSame('tab A', $this->latestStored('rimborsi')->graph['metadata']['label']);
     }
 
     #[Test]
@@ -124,24 +124,24 @@ final class SaveDraftEndpointTest extends TestCase
     public function a_stored_node_of_a_type_outside_the_users_catalog_is_kept(): void
     {
         $this->allowAll();
-        $this->seedDefinition('ferie', draft: 1, graph: $this->validGraph(['token' => 'kept']));
+        $this->seedDefinition('rimborsi', draft: 1, graph: $this->validGraph(['token' => 'kept']));
         $this->bindCatalog([Schemas::make(type: 'test.trigger')]);
-        $graph = $this->getJson(route('flow-studio.definitions.show', 'ferie'))->json('definition.graph');
+        $graph = $this->getJson(route('flow-studio.definitions.show', 'rimborsi'))->json('definition.graph');
         $graph['metadata'] = ['label' => 'moved'];
 
-        $this->putDraft('ferie', $graph, $this->latestStored('ferie')->checksum)->assertOk();
+        $this->putDraft('rimborsi', $graph, $this->latestStored('rimborsi')->checksum)->assertOk();
 
-        $this->assertSame(['token' => 'kept'], $this->latestStored('ferie')->graph['nodes'][1]['config']);
+        $this->assertSame(['token' => 'kept'], $this->latestStored('rimborsi')->graph['nodes'][1]['config']);
     }
 
     #[Test]
     public function it_returns_changed_false_for_an_identical_graph(): void
     {
         $this->allowAll();
-        $this->seedDefinition('ferie', draft: 1, graph: $this->validGraph(label: 'same'));
-        $stored = $this->latestStored('ferie');
+        $this->seedDefinition('rimborsi', draft: 1, graph: $this->validGraph(label: 'same'));
+        $stored = $this->latestStored('rimborsi');
 
-        $this->putDraft('ferie', $this->validGraph(label: 'same'), $stored->checksum)
+        $this->putDraft('rimborsi', $this->validGraph(label: 'same'), $stored->checksum)
             ->assertOk()
             ->assertJsonPath('changed', false)
             ->assertJsonPath('version', 1)
@@ -155,7 +155,7 @@ final class SaveDraftEndpointTest extends TestCase
         $graph = $this->validGraph();
         $graph['connections'][] = ['sourceNodeId' => 'a', 'sourcePortKey' => 'out', 'targetNodeId' => 'n2', 'targetPortKey' => 'in'];
 
-        $this->putDraft('ferie', $graph, null)
+        $this->putDraft('rimborsi', $graph, null)
             ->assertStatus(422)
             ->assertJsonPath('errors.0.nodeId', 'n2')
             ->assertJsonStructure(['message', 'errors' => [['message']]]);
@@ -166,7 +166,7 @@ final class SaveDraftEndpointTest extends TestCase
     {
         $this->allowAll();
 
-        $this->putDraft('ferie', [...$this->validGraph(), 'schema_version' => 2], null)->assertStatus(422);
+        $this->putDraft('rimborsi', [...$this->validGraph(), 'schema_version' => 2], null)->assertStatus(422);
     }
 
     #[Test]
@@ -174,7 +174,7 @@ final class SaveDraftEndpointTest extends TestCase
     {
         $this->allowAll();
 
-        $this->putJson(route('flow-studio.definitions.draft', 'ferie'), ['baseChecksum' => null])
+        $this->putJson(route('flow-studio.definitions.draft', 'rimborsi'), ['baseChecksum' => null])
             ->assertStatus(422)
             ->assertJsonPath('errors.0.path', 'graph');
     }
@@ -205,9 +205,9 @@ final class SaveDraftEndpointTest extends TestCase
     {
         $authorizer = $this->allowAll(deny: ['saveDraft']);
 
-        $this->putDraft('ferie', $this->validGraph(), null)->assertForbidden();
+        $this->putDraft('rimborsi', $this->validGraph(), null)->assertForbidden();
 
-        $this->assertNull($this->definitions()->latest('ferie'));
-        $this->assertSame(['saveDraft:ferie'], $authorizer->calls);
+        $this->assertNull($this->definitions()->latest('rimborsi'));
+        $this->assertSame(['saveDraft:rimborsi'], $authorizer->calls);
     }
 }

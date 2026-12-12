@@ -22,9 +22,9 @@ test('condition builder screenshot', async ({ mount }) => {
   const initial: ConditionGroup = {
     op: 'and',
     items: [
-      { field: 'reparto', operator: 'in', value: ['r-1', 'r-2'] },
+      { field: 'progetto', operator: 'in', value: ['p-1', 'p-2'] },
       { field: 'giorni', operator: 'lte', value: 3 },
-      { op: 'or', items: [{ field: 'tipo', operator: 'in', value: ['ferie'] }, { field: 'piva', operator: 'is_false', value: null }] },
+      { op: 'or', items: [{ field: 'tipo', operator: 'in', value: ['reso'] }, { field: 'vip', operator: 'is_false', value: null }] },
     ],
   };
   const c = await mount(<ConditionBuilderHarness initial={initial} />);

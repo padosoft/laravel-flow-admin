@@ -9,7 +9,7 @@ const trigger: GraphV2 = {
   schema_version: 1,
   kind: 'laravel-flow',
   metadata: {},
-  nodes: [{ id: 'decide', type: 'ai.decide', config: { domanda: 'Il reparto resta coperto?' }, position: { x: 0, y: 120 } }],
+  nodes: [{ id: 'decide', type: 'ai.decide', config: { domanda: 'Il rimborso è giustificato?' }, position: { x: 0, y: 120 } }],
   connections: [],
 };
 

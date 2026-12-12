@@ -26,7 +26,7 @@ async function wire(page: Page, from: Locator, to: Locator) {
 const handle = (page: Page, node: string, port: string) => page.locator(`${node} .react-flow__handle[data-handleid="${port}"]`);
 
 test('author, publish, dry-run, inspect a run, retry', async ({ page }) => {
-  await page.goto('/demo?definition=ferie');
+  await page.goto('/demo?definition=rimborsi');
   await expect(page.getByTestId('draft-version')).toHaveText('1');
 
   await page.getByRole('searchbox', { name: 'Search blocks' }).fill('notify');
@@ -68,7 +68,7 @@ test('a stale draft shows the conflict', async ({ page, request }) => {
 });
 
 test('app read-only view, top to bottom', async ({ page }) => {
-  await page.goto('/demo?definition=ferie&readOnly=1&orientation=TB');
+  await page.goto('/demo?definition=rimborsi&readOnly=1&orientation=TB');
   await expect(page.locator('[data-fs-node="decide"]')).toBeVisible();
   await expect(page.getByRole('complementary', { name: 'Blocks' })).toHaveCount(0);
   await expect(page.locator('.fs-root')).toHaveAttribute('data-fs-orientation', 'TB');

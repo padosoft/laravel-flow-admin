@@ -17,15 +17,15 @@ final class ShowDefinitionEndpointTest extends TestCase
     public function it_shows_the_latest_draft_with_the_versions_list(): void
     {
         $this->allowAll();
-        $this->seedDefinition('ferie', published: 3, draft: 4);
+        $this->seedDefinition('rimborsi', published: 3, draft: 4);
 
-        $this->getJson(route('flow-studio.definitions.show', 'ferie'))
+        $this->getJson(route('flow-studio.definitions.show', 'rimborsi'))
             ->assertOk()
-            ->assertJsonPath('definition.id', 'ferie')
+            ->assertJsonPath('definition.id', 'rimborsi')
             ->assertJsonPath('definition.version', 4)
             ->assertJsonPath('definition.status', 'draft')
             ->assertJsonPath('definition.publishedVersion', 3)
-            ->assertJsonPath('definition.checksum', $this->latestStored('ferie')->checksum)
+            ->assertJsonPath('definition.checksum', $this->latestStored('rimborsi')->checksum)
             ->assertJsonPath('definition.graph.kind', 'laravel-flow')
             ->assertJsonPath('definition.graph.connections.0.targetPortKey', 'in')
             ->assertJsonCount(4, 'versions')
@@ -37,9 +37,9 @@ final class ShowDefinitionEndpointTest extends TestCase
     public function it_falls_back_to_the_latest_published_when_no_draft_follows_it(): void
     {
         $this->allowAll();
-        $this->seedDefinition('ferie', published: 2);
+        $this->seedDefinition('rimborsi', published: 2);
 
-        $this->getJson(route('flow-studio.definitions.show', 'ferie'))
+        $this->getJson(route('flow-studio.definitions.show', 'rimborsi'))
             ->assertJsonPath('definition.version', 2)
             ->assertJsonPath('definition.status', 'published');
     }
@@ -103,19 +103,19 @@ final class ShowDefinitionEndpointTest extends TestCase
     public function it_calls_view_definition_with_the_route_id(): void
     {
         $authorizer = $this->allowAll();
-        $this->seedDefinition('ferie', draft: 1);
+        $this->seedDefinition('rimborsi', draft: 1);
 
-        $this->getJson(route('flow-studio.definitions.show', 'ferie'))->assertOk();
+        $this->getJson(route('flow-studio.definitions.show', 'rimborsi'))->assertOk();
 
-        $this->assertSame(['viewDefinition:ferie'], $authorizer->calls);
+        $this->assertSame(['viewDefinition:rimborsi'], $authorizer->calls);
     }
 
     #[Test]
     public function it_is_403_when_view_definition_is_denied(): void
     {
         $this->allowAll(deny: ['viewDefinition']);
-        $this->seedDefinition('ferie', draft: 1);
+        $this->seedDefinition('rimborsi', draft: 1);
 
-        $this->getJson(route('flow-studio.definitions.show', 'ferie'))->assertForbidden();
+        $this->getJson(route('flow-studio.definitions.show', 'rimborsi'))->assertForbidden();
     }
 }

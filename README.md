@@ -100,7 +100,7 @@ final class AutomationsCatalog implements NodeCatalog
                         'apiKey' => ['type' => 'string', 'title' => 'Provider key', 'writeOnly' => true],
                     ],
                 ],
-                uiSchema: ['recipients' => ['renderer' => 'person', 'props' => ['multiple' => true]]],
+                uiSchema: ['recipients' => ['renderer' => 'customer', 'props' => ['multiple' => true]]],
                 disabledReason: $request->user()->can('notify') ? null : 'Missing permission',
             ),
         ];
@@ -130,10 +130,10 @@ All under `{prefix}` (default `/flow-studio/api`), JSON in and out, named `flow-
 | `POST runs/{runId}/nodes/{nodeId}/rerun` | `flow-studio.runs.nodes.rerun` | 202 `{runId}` |
 
 ```jsonc
-// GET definitions/ferie
+// GET definitions/rimborsi
 {
   "definition": {
-    "id": "ferie", "version": 2, "status": "draft", "checksum": "9f2c…", "publishedVersion": 1,
+    "id": "rimborsi", "version": 2, "status": "draft", "checksum": "9f2c…", "publishedVersion": 1,
     "graph": { "schema_version": 1, "kind": "laravel-flow", "metadata": {},
                "nodes": [{ "id": "t", "type": "request.created", "config": {}, "position": { "x": 0, "y": 0 } }],
                "connections": [{ "sourceNodeId": "t", "sourcePortKey": "out", "targetNodeId": "decide", "targetPortKey": "in" }] }
@@ -142,17 +142,17 @@ All under `{prefix}` (default `/flow-studio/api`), JSON in and out, named `flow-
                { "version": 1, "status": "published", "checksum": "41ab…", "publishedAt": "2026-12-01T09:00:00+00:00" }]
 }
 
-// PUT definitions/ferie/draft   body: {"graph": {…}, "baseChecksum": "9f2c…"}
+// PUT definitions/rimborsi/draft   body: {"graph": {…}, "baseChecksum": "9f2c…"}
 { "checksum": "c07e…", "version": 3, "changed": true }
 // 409 when someone saved in the meantime:
 { "message": "The definition was changed by someone else. Reload it before saving.", "code": "checksum_superato", "currentChecksum": "77d1…" }
 // 422 when the core refuses the graph:
 { "message": "The graph is invalid.", "errors": [{ "nodeId": "decide", "message": "…" }] }
 
-// POST definitions/ferie/publish   body: {"version": 3, "checksum": "c07e…"}
+// POST definitions/rimborsi/publish   body: {"version": 3, "checksum": "c07e…"}
 { "version": 3, "checksum": "c07e…", "status": "published" }
 
-// POST definitions/ferie/dry-run   body: {"input": {…}, "version": 3}   (version optional: latest draft, else latest)
+// POST definitions/rimborsi/dry-run   body: {"input": {…}, "version": 3}   (version optional: the current version)
 { "result": { "runId": "…", "state": "succeeded", "nodeStates": { "t": "succeeded" }, "nodeOutputs": { "t": {} }, "errors": {} } }
 
 // POST runs/{runId}/retry   body: {"fromNodeId": "notify"}   (optional)
@@ -163,7 +163,7 @@ All under `{prefix}` (default `/flow-studio/api`), JSON in and out, named `flow-
 
 ```jsonc
 {
-  "id": "…", "status": "failed", "definitionName": "ferie", "version": 3,
+  "id": "…", "status": "failed", "definitionName": "rimborsi", "version": 3,
   "startedAt": "…", "finishedAt": "…", "durationMs": 3084,
   "path": ["t", "decide", "notify"],
   "pathConnections": [{ "sourceNodeId": "t", "sourcePortKey": "out", "targetNodeId": "decide", "targetPortKey": "in" }],
@@ -215,7 +215,7 @@ export function AutomationEditor({ id }: { id: string }) {
 
   return (
     <div style={{ height: 720 }}>
-      <FlowStudio catalog={catalog} value={graph} onChange={setGraph} renderers={{ person: PersonPicker }} labels={{ 'palette.title': 'Blocchi' }} />
+      <FlowStudio catalog={catalog} value={graph} onChange={setGraph} renderers={{ customer: CustomerPicker }} labels={{ 'palette.title': 'Blocchi' }} />
     </div>
   );
 }
@@ -227,16 +227,50 @@ export function AutomationEditor({ id }: { id: string }) {
 |---|---|---|
 | `catalog` | `NodeTypeSchema[]` | from `GET catalog` |
 | `value` / `onChange` | `GraphV2` | controlled graph; a new `value` that is not the last emitted one resets undo history |
-| `renderers` | `Record<string, FieldRenderer>` | host controls named by `uiSchema` (`person`, `reason`, …); they override builtins with the same name |
+| `renderers` | `Record<string, FieldRenderer>` | host controls named by `uiSchema` (`customer`, `project`, …); they override builtins with the same name |
 | `readOnly` | `boolean` | canvas and inspector only, no editing |
 | `run` | `RunView` | shows `run.graph`, read-only, painted with the executed path |
 | `orientation` | `'LR' \| 'TB'` | layout direction (default `LR`) |
 | `labels` | `Partial<StudioLabels>` | replaces visible strings |
 | `onSelectNode` | `(id \| null) => void` | selection callback |
+| `resolveRefOptions` | `(refType, query) => RefOption[] \| Promise<RefOption[]>` | options of `ref` condition fields (see below) |
 
-Also exported: `ConditionBuilder({fields, value, onChange, renderers?, readOnly?, labels?})`, `RunTimeline({run, onRetry?, onRerunNode?, labels?})` (retry buttons appear only with the callback and `run.can.retry`), `autoLayout(graph, 'LR' | 'TB')`, `defaultLabels` and the types (`GraphV2`, `NodeTypeSchema`, `ConditionGroup`, `ConditionLeaf`, `ConditionField`, `RunView`, `StudioLabels`, …).
+Also exported: `ConditionBuilder({fields, value, onChange, renderers?, readOnly?, labels?, resolveRefOptions?})`, `RunTimeline({run, onRetry?, onRerunNode?, labels?})` (retry buttons appear only with the callback and `run.can.retry`), `autoLayout(graph, 'LR' | 'TB')`, `defaultLabels` and the types (`GraphV2`, `NodeTypeSchema`, `ConditionGroup`, `ConditionLeaf`, `ConditionField`, `RefOption`, `ResolveRefOptions`, `RunView`, `StudioLabels`, …).
 
 In read-only views (`readOnly` or `run`) host renderers receive `props.readOnly: true` and their `onChange` is ignored.
+
+### Condition fields
+
+The package knows no domain names: every field has a generic type, and references to your own entities are `type: 'ref'` with a free `refType` that only your host understands.
+
+| `type` | Value | Operators |
+|---|---|---|
+| `string` | text | `eq`, `neq`, `contains`, `starts_with`, `in`, `not_in`, `is_empty` |
+| `number` | number (`unit` shown beside it) | `eq`, `neq`, `gt`, `gte`, `lt`, `lte`, `between`, `not_between`, `is_empty` |
+| `boolean` | none | `is_true`, `is_false` |
+| `date`, `datetime` | ISO date / date-time | `before`, `after`, `within_days`, `is_empty` |
+| `time` | `HH:MM` | `before`, `after`, `is_empty` |
+| `enum` | one of `options` | `eq`, `neq`, `in`, `not_in` |
+| `ref` | ids of `refType` | `in`, `not_in`, `is_empty` |
+| `list` | a list value | `is_empty` |
+
+`operators` on a field narrows the list. Values are always ids or raw values, never labels.
+
+```ts
+const fields: ConditionField[] = [
+  { key: 'customer', label: 'Customer', type: 'ref', refType: 'customer' },
+  { key: 'project', label: 'Project', type: 'ref', refType: 'project', renderer: 'project' }, // your own control
+  { key: 'amount', label: 'Amount', type: 'number', unit: '€' },
+];
+
+// Called with '' when the field is shown (to label chosen ids) and on every keystroke: keep the function stable (useCallback) and debounce on your side if needed.
+const resolveRefOptions: ResolveRefOptions = async (refType, query) =>
+  (await fetch(`/my-app/lookup/${refType}?q=${encodeURIComponent(query)}`)).json(); // [{value, label, description?}]
+
+<FlowStudio catalog={catalog} value={graph} onChange={setGraph} resolveRefOptions={resolveRefOptions} />
+```
+
+A `ref` field picks its control in this order: the host renderer named by `renderer`, then a search box backed by `resolveRefOptions`, then chips from static `options`, then a comma-separated ids input.
 
 Builtin field controls: `text`, `textarea`, `number`, `boolean`, `select`, `multiselect`, `json`, `conditions` (a `ConditionBuilder` whose fields come from `uiSchema[field].props.fields`). Without a `uiSchema` entry the JSON schema type decides. `writeOnly` fields render as an empty password input and are sent only when typed.
 
@@ -246,9 +280,9 @@ Builtin field controls: `text`, `textarea`, `number`, `boolean`, `select`, `mult
 import type { FieldRenderer } from '@padosoft/flow-studio';
 
 // Emits ids, shows names: values in the graph are always ids.
-export const PersonPicker: FieldRenderer = ({ value, onChange, props }) => {
+export const CustomerPicker: FieldRenderer = ({ value, onChange, props }) => {
   const ids = Array.isArray(value) ? (value as string[]) : [];
-  return <MyPeopleSelect multiple={props?.multiple === true} value={ids} onChange={(next: string[]) => onChange(next)} />;
+  return <MyCustomerSelect multiple={props?.multiple === true} value={ids} onChange={(next: string[]) => onChange(next)} />;
 };
 ```
 

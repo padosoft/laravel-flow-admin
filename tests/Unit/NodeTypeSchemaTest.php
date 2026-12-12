@@ -32,7 +32,7 @@ final class NodeTypeSchemaTest extends TestCase
     #[Test]
     public function it_includes_optional_keys_only_when_set_in_contract_order(): void
     {
-        $a = Schemas::make(color: '#123456', uiSchema: ['who' => ['renderer' => 'persona']], disabledReason: 'Module off')->toArray();
+        $a = Schemas::make(color: '#123456', uiSchema: ['who' => ['renderer' => 'customer']], disabledReason: 'Module off')->toArray();
         $this->assertSame(['type', 'category', 'label', 'description', 'icon', 'color', 'inputs', 'outputs', 'configSchema', 'uiSchema', 'disabledReason'], array_keys($a));
         $this->assertSame('Module off', $a['disabledReason']);
         $this->assertArrayNotHasKey('color', Schemas::make()->toArray());

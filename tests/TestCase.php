@@ -137,7 +137,7 @@ abstract class TestCase extends Orchestra
      * @param  array<string, mixed>|null  $graph  null = no snapshot on flow_runs.graph
      * @param  array<string, array<string, mixed>>  $nodes  node id => flow_run_nodes attributes
      */
-    protected function seedRun(string $id, ?array $graph, array $nodes = [], string $definition = 'ferie', ?int $version = 1, string $status = 'failed'): void
+    protected function seedRun(string $id, ?array $graph, array $nodes = [], string $definition = 'rimborsi', ?int $version = 1, string $status = 'failed'): void
     {
         $this->app->make(RunRepository::class)->create([
             'id' => $id,

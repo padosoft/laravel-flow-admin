@@ -63,6 +63,23 @@ describe('FlowStudio', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it('resolveRefOptions reaches the condition builder inside the inspector', async () => {
+    const resolve = vi.fn(() => [{ value: 'p-1', label: 'Progetto Alfa' }]);
+    const catalog = [
+      schema('filter', {
+        label: 'Filter',
+        configSchema: { type: 'object', properties: { where: { type: 'object', title: 'Where' } } },
+        uiSchema: { where: { renderer: 'conditions', props: { fields: [{ key: 'progetto', label: 'Progetto', type: 'ref', refType: 'progetto' }] } } },
+      }),
+    ];
+    const g = graphOf([['f', 'filter']]);
+    g.nodes[0]!.config = { where: { op: 'and', items: [{ field: 'progetto', operator: 'in', value: ['p-1'] }] } };
+    render(<div style={{ width: 1200, height: 800 }}><FlowStudio catalog={catalog} value={g} onChange={vi.fn()} resolveRefOptions={resolve} /></div>);
+    fireEvent.click(node('f'));
+    expect(await screen.findByRole('button', { name: 'Remove Progetto Alfa' })).toBeInTheDocument();
+    expect(resolve).toHaveBeenCalledWith('progetto', '');
+  });
+
   it('adding from the palette with Enter emits the graph with the new node', async () => {
     const onChange = vi.fn();
     render(<Controlled initial={graphOf([])} onChange={onChange} />);

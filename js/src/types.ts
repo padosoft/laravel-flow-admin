@@ -95,15 +95,29 @@ export interface ConditionGroup {
   items: (ConditionGroup | ConditionLeaf)[];
 }
 
-/** Entity reference types: their values are ids chosen through a host renderer. */
-export type ConditionRefType = 'persona' | 'azienda' | 'sede' | 'reparto' | 'causale' | 'ruolo' | 'contratto' | 'livello' | 'mansione' | 'tag';
+/**
+ * Value types of a condition field. Domain entities are always `ref` plus a
+ * free `refType` chosen by the host (e.g. 'customer', 'project'): the package
+ * knows no domain names.
+ */
+export type ConditionFieldType = 'string' | 'number' | 'boolean' | 'date' | 'datetime' | 'time' | 'enum' | 'ref' | 'list';
 
-export type ConditionFieldType = ConditionRefType | 'enum' | 'number' | 'date' | 'bool' | 'text';
+/** One choosable value of a `ref` field: the id goes into the graph, the label is display only. */
+export interface RefOption {
+  value: string | number;
+  label: string;
+  description?: string;
+}
+
+/** Host lookup for `ref` fields: options of `refType` matching `query` ('' = the first page). */
+export type ResolveRefOptions = (refType: string, query: string) => RefOption[] | Promise<RefOption[]>;
 
 export interface ConditionField {
   key: string;
   label: string;
   type: ConditionFieldType;
+  /** For `type: 'ref'`: what the ids refer to, passed to `resolveRefOptions`. Free text owned by the host. */
+  refType?: string;
   options?: { value: string | number; label: string }[];
   unit?: string;
   renderer?: string;

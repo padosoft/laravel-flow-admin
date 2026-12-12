@@ -27,9 +27,9 @@ final class CoreEngineIntegrationTest extends TestCase
     public function dry_run_executes_the_latest_draft_through_the_core(): void
     {
         $this->allowAll();
-        $this->seedDefinition('ferie', published: 1, draft: 2);
+        $this->seedDefinition('rimborsi', published: 1, draft: 2);
 
-        $this->postJson(route('flow-studio.definitions.dry-run', 'ferie'), ['input' => []])
+        $this->postJson(route('flow-studio.definitions.dry-run', 'rimborsi'), ['input' => []])
             ->assertOk()
             ->assertJsonPath('result.nodeStates.t', 'succeeded')
             ->assertJsonPath('result.nodeStates.a', 'succeeded');
@@ -39,9 +39,9 @@ final class CoreEngineIntegrationTest extends TestCase
     public function dry_run_of_a_published_version_goes_through_dry_run_definition(): void
     {
         $this->allowAll();
-        $this->seedDefinition('ferie', published: 1);
+        $this->seedDefinition('rimborsi', published: 1);
 
-        $this->postJson(route('flow-studio.definitions.dry-run', 'ferie'), ['input' => [], 'version' => 1])
+        $this->postJson(route('flow-studio.definitions.dry-run', 'rimborsi'), ['input' => [], 'version' => 1])
             ->assertOk()
             ->assertJsonPath('result.nodeStates.a', 'succeeded');
     }
@@ -50,10 +50,10 @@ final class CoreEngineIntegrationTest extends TestCase
     public function retry_and_rerun_create_a_new_run_through_the_core(): void
     {
         $this->allowAll();
-        $this->seedDefinition('ferie', published: 1);
+        $this->seedDefinition('rimborsi', published: 1);
         /** @var FlowEngine $engine */
         $engine = $this->app->make(FlowEngine::class);
-        $result = $engine->runDefinition('ferie', 1, []);
+        $result = $engine->runDefinition('rimborsi', 1, []);
 
         $retry = $this->postJson(route('flow-studio.runs.retry', $result->runId))->assertStatus(202);
         $this->assertNotSame($result->runId, $retry->json('runId'));

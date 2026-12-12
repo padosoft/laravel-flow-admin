@@ -39,10 +39,10 @@ function Controlled(props: Omit<FormProps, 'value'> & { initial: Record<string, 
 
 describe('SchemaForm', () => {
   it('uses the host renderer named in uiSchema with its props', () => {
-    const persona = vi.fn<FieldRenderer>(() => <div>PERSONA</div>);
-    renderForm({ schema: obj({ chi: { type: 'array' } }), uiSchema: { chi: { renderer: 'persona', props: { multiple: true } } }, renderers: { persona } });
-    expect(screen.getByText('PERSONA')).toBeInTheDocument();
-    expect(persona.mock.calls[0]![0].props).toEqual({ multiple: true });
+    const cliente = vi.fn<FieldRenderer>(() => <div>CLIENTE</div>);
+    renderForm({ schema: obj({ chi: { type: 'array' } }), uiSchema: { chi: { renderer: 'cliente', props: { multiple: true } } }, renderers: { cliente } });
+    expect(screen.getByText('CLIENTE')).toBeInTheDocument();
+    expect(cliente.mock.calls[0]![0].props).toEqual({ multiple: true });
   });
 
   it('a host renderer overrides the builtin with the same name', () => {

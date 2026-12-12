@@ -1,24 +1,20 @@
 import type { ConditionField, ConditionFieldType, ConditionOperator } from '../types';
 
-const ref: ConditionOperator[] = ['in', 'not_in'];
-
-/** Operators offered per field type (DESIGN §5.1, limited to the core's operators). */
+/**
+ * Operators offered per field type, limited to what the core evaluator
+ * supports for that value: `between` is numeric only, and a list value can
+ * only be tested with `is_empty`.
+ */
 export const operatorsByType: Record<ConditionFieldType, ConditionOperator[]> = {
-  persona: ref,
-  azienda: ref,
-  sede: ref,
-  reparto: ref,
-  causale: ref,
-  ruolo: ref,
-  contratto: ref,
-  livello: ref,
-  mansione: ref,
-  tag: ref,
-  enum: ['eq', 'neq', 'in'],
-  number: ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'between', 'not_between'],
-  date: ['before', 'after', 'between', 'not_between', 'within_days'],
-  bool: ['is_true', 'is_false'],
-  text: ['contains', 'starts_with', 'eq', 'is_empty'],
+  string: ['eq', 'neq', 'contains', 'starts_with', 'in', 'not_in', 'is_empty'],
+  number: ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'between', 'not_between', 'is_empty'],
+  boolean: ['is_true', 'is_false'],
+  date: ['before', 'after', 'within_days', 'is_empty'],
+  datetime: ['before', 'after', 'within_days', 'is_empty'],
+  time: ['before', 'after', 'is_empty'],
+  enum: ['eq', 'neq', 'in', 'not_in'],
+  ref: ['in', 'not_in', 'is_empty'],
+  list: ['is_empty'],
 };
 
 /** The type's operators, narrowed by `field.operators` when given. */

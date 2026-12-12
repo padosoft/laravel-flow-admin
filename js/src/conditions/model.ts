@@ -113,7 +113,7 @@ export function updateAt(g: ConditionGroup, path: number[], patch: Patch, fields
 
       const next: ConditionLeaf = { ...item, ...leafPatch };
       if (leafPatch.operator !== undefined && leafPatch.value === undefined && !fits(next.operator, next.value)) {
-        const field = fields.find((f) => f.key === next.field) ?? ({ key: next.field, label: next.field, type: 'text' } as ConditionField);
+        const field = fields.find((f) => f.key === next.field) ?? ({ key: next.field, label: next.field, type: 'string' } as ConditionField);
         next.value = defaultValueFor(next.operator, field);
       }
 

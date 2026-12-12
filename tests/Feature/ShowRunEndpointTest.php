@@ -50,7 +50,7 @@ final class ShowRunEndpointTest extends TestCase
             ->assertOk()
             ->assertJsonPath('id', 'r1')
             ->assertJsonPath('status', 'failed')
-            ->assertJsonPath('definitionName', 'ferie')
+            ->assertJsonPath('definitionName', 'rimborsi')
             ->assertJsonPath('version', 1)
             ->assertJsonPath('path', ['t', 'a', 'x'])
             ->assertJsonPath('nodes.2.id', 'x')
@@ -72,7 +72,7 @@ final class ShowRunEndpointTest extends TestCase
     {
         $this->allowAll();
         $this->seedRun('r1', $this->graphWithX(), $this->nodes());
-        $this->seedDefinition('ferie', published: 1, draft: 2);
+        $this->seedDefinition('rimborsi', published: 1, draft: 2);
 
         $this->getJson(route('flow-studio.runs.show', 'r1'))
             ->assertJsonPath('graph.nodes.2.id', 'x')
@@ -83,7 +83,7 @@ final class ShowRunEndpointTest extends TestCase
     public function it_falls_back_to_the_repository_version_when_the_run_has_no_graph_snapshot(): void
     {
         $this->allowAll();
-        $this->seedDefinition('ferie', draft: 2, graph: $this->graphWithX());
+        $this->seedDefinition('rimborsi', draft: 2, graph: $this->graphWithX());
         $this->seedRun('r1', null, $this->nodes(), version: 2);
 
         $this->getJson(route('flow-studio.runs.show', 'r1'))->assertOk()->assertJsonPath('graph.nodes.2.id', 'x');

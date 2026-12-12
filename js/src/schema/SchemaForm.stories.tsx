@@ -5,14 +5,14 @@ import { LabelsProvider } from '../labels/LabelsContext';
 import type { FieldRenderer, JSONSchema, NodeTypeSchema } from '../types';
 import { SchemaForm } from './SchemaForm';
 
-const people = [
-  { id: 'p-1', label: 'Sara Conti' },
-  { id: 'p-2', label: 'Marco Bianchi' },
-  { id: 'p-3', label: 'Giulia Neri' },
+const customers = [
+  { id: 'c-1', label: 'Rossi Srl' },
+  { id: 'c-2', label: 'Bianchi Spa' },
+  { id: 'c-3', label: 'Verdi & Figli' },
 ];
-const reasons = [
-  { id: 'c-ferie', label: 'Ferie' },
-  { id: 'c-rol', label: 'ROL' },
+const projects = [
+  { id: 'p-alfa', label: 'Progetto Alfa' },
+  { id: 'p-beta', label: 'Progetto Beta' },
 ];
 
 /** Fake host controls: chips that emit ids and show labels. */
@@ -34,20 +34,20 @@ const schema: JSONSchema = {
   type: 'object',
   required: ['chi'],
   properties: {
-    chi: { type: 'array', title: 'Chi avvisare', items: { type: 'string' } },
-    causali: { type: 'array', title: 'Causali', items: { type: 'string' } },
+    chi: { type: 'array', title: 'Clienti da avvisare', items: { type: 'string' } },
+    progetti: { type: 'array', title: 'Progetti', items: { type: 'string' } },
     messaggio: { type: 'string', title: 'Messaggio', maxLength: 500, description: 'Testo della notifica' },
     chiave: { type: 'string', title: 'Chiave del servizio', writeOnly: true },
   },
 };
-const uiSchema: NodeTypeSchema['uiSchema'] = { chi: { renderer: 'persona' }, causali: { renderer: 'causale' }, messaggio: { renderer: 'textarea' } };
+const uiSchema: NodeTypeSchema['uiSchema'] = { chi: { renderer: 'cliente' }, progetti: { renderer: 'progetto' }, messaggio: { renderer: 'textarea' } };
 
 function HostRenderers() {
-  const [value, setValue] = useState<Record<string, unknown>>({ chi: ['p-1'], chiave: 'stored-secret' });
+  const [value, setValue] = useState<Record<string, unknown>>({ chi: ['c-1'], chiave: 'stored-secret' });
   return (
     <LabelsProvider labels={italianLabels}>
       <div className="fs-root" style={{ maxWidth: 360, padding: 24 }}>
-        <SchemaForm schema={schema} uiSchema={uiSchema} value={value} onChange={setValue} renderers={{ persona: chips(people), causale: chips(reasons) }} />
+        <SchemaForm schema={schema} uiSchema={uiSchema} value={value} onChange={setValue} renderers={{ cliente: chips(customers), progetto: chips(projects) }} />
         <pre style={{ fontSize: 12 }}>{JSON.stringify(value, null, 2)}</pre>
       </div>
     </LabelsProvider>

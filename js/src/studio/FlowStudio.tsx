@@ -21,7 +21,8 @@ import { LabelsProvider, useLabels } from '../labels/LabelsContext';
 import type { StudioLabels } from '../labels/defaultLabels';
 import { layoutGraph } from '../layout/autoLayout';
 import { buildRunOverlay, type RunOverlay } from '../run/runOverlay';
-import type { FieldRenderer, GraphNodeV2, GraphV2, JSONSchema, NodeTypeSchema, RunView } from '../types';
+import { RefOptionsContext } from '../schema/fieldContext';
+import type { FieldRenderer, GraphNodeV2, GraphV2, JSONSchema, NodeTypeSchema, ResolveRefOptions, RunView } from '../types';
 import { RenderHookContext, StudioViewContext } from './context';
 import { Inspector } from './Inspector';
 import { DRAG_MIME, Palette } from './Palette';
@@ -39,6 +40,8 @@ export interface FlowStudioProps {
   orientation?: 'LR' | 'TB';
   labels?: Partial<StudioLabels>;
   onSelectNode?: (id: string | null) => void;
+  /** Options of `ref` condition fields, by `refType` and search text. */
+  resolveRefOptions?: ResolveRefOptions;
 }
 
 /** Internal extension points (tests, run overlay); not part of the public contract. */
@@ -391,15 +394,17 @@ function Studio({ catalog, value, onChange, renderers = {}, readOnly = false, or
 }
 
 /** Visual editor of a laravel-flow graph (contract §4). Fully controlled through `value`/`onChange`. */
-export function FlowStudio({ labels, run, value, readOnly, __overlay, ...props }: FlowStudioProps & InternalProps): JSX.Element {
+export function FlowStudio({ labels, run, value, readOnly, resolveRefOptions, __overlay, ...props }: FlowStudioProps & InternalProps): JSX.Element {
   // A run shows the graph it executed, painted, and is never editable.
   const overlay = useMemo(() => (run ? buildRunOverlay(run) : __overlay), [run, __overlay]);
 
   return (
     <LabelsProvider labels={labels}>
-      <ReactFlowProvider>
-        <Studio {...props} value={run?.graph ?? value} readOnly={run ? true : readOnly} __overlay={overlay} />
-      </ReactFlowProvider>
+      <RefOptionsContext.Provider value={resolveRefOptions}>
+        <ReactFlowProvider>
+          <Studio {...props} value={run?.graph ?? value} readOnly={run ? true : readOnly} __overlay={overlay} />
+        </ReactFlowProvider>
+      </RefOptionsContext.Provider>
     </LabelsProvider>
   );
 }

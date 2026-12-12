@@ -6,15 +6,16 @@ import type { ConditionField, ConditionGroup, FieldRenderer } from '../types';
 import { ConditionBuilder } from './ConditionBuilder';
 
 const fields: ConditionField[] = [
-  { key: 'causale', label: 'Causale', type: 'causale', renderer: 'causale', group: 'Richiesta', props: { multiple: true } },
-  { key: 'giorni', label: 'Giorni', type: 'number', unit: 'gg', group: 'Richiesta' },
-  { key: 'piva', label: 'Partita IVA', type: 'bool', group: 'Persona' },
-  { key: 'tipo', label: 'Tipo', type: 'enum', options: [{ value: 'ferie', label: 'Ferie' }, { value: 'rol', label: 'ROL' }], group: 'Richiesta' },
+  { key: 'progetto', label: 'Progetto', type: 'ref', refType: 'progetto', renderer: 'progetto', group: 'Ordine', props: { multiple: true } },
+  { key: 'giorni', label: 'Giorni', type: 'number', unit: 'gg', group: 'Ordine' },
+  { key: 'vip', label: 'Cliente VIP', type: 'boolean', group: 'Cliente' },
+  { key: 'tipo', label: 'Tipo', type: 'enum', options: [{ value: 'reso', label: 'Reso' }, { value: 'cambio', label: 'Cambio' }], group: 'Ordine' },
+  { key: 'cliente', label: 'Cliente', type: 'ref', refType: 'cliente', group: 'Cliente' },
 ];
 
-const causaleRenderer: FieldRenderer = ({ onChange, props }) => (
-  <button type="button" onClick={() => onChange(['c-12'])} data-multiple={String(props?.multiple)}>
-    Scegli causale
+const progettoRenderer: FieldRenderer = ({ onChange, props }) => (
+  <button type="button" onClick={() => onChange(['p-12'])} data-multiple={String(props?.multiple)}>
+    Scegli progetto
   </button>
 );
 
@@ -25,7 +26,7 @@ function Controlled({ initial, onChange, readOnly }: { initial: ConditionGroup; 
       fields={fields}
       value={v}
       readOnly={readOnly}
-      renderers={{ causale: causaleRenderer }}
+      renderers={{ progetto: progettoRenderer }}
       onChange={(g) => {
         setV(g);
         onChange(g);
@@ -41,18 +42,18 @@ describe('ConditionBuilder', () => {
     const onChange = vi.fn();
     render(<Controlled initial={empty()} onChange={onChange} />);
     await userEvent.click(screen.getByRole('button', { name: 'Add condition' }));
-    await userEvent.click(screen.getByRole('option', { name: 'Causale' }));
-    expect(onChange).toHaveBeenLastCalledWith({ op: 'and', items: [{ field: 'causale', operator: 'in', value: [] }] });
-    const host = screen.getByRole('button', { name: 'Scegli causale' });
+    await userEvent.click(screen.getByRole('option', { name: 'Progetto' }));
+    expect(onChange).toHaveBeenLastCalledWith({ op: 'and', items: [{ field: 'progetto', operator: 'in', value: [] }] });
+    const host = screen.getByRole('button', { name: 'Scegli progetto' });
     expect(host).toHaveAttribute('data-multiple', 'true');
     await userEvent.click(host);
-    expect(onChange).toHaveBeenLastCalledWith({ op: 'and', items: [{ field: 'causale', operator: 'in', value: ['c-12'] }] });
+    expect(onChange).toHaveBeenLastCalledWith({ op: 'and', items: [{ field: 'progetto', operator: 'in', value: ['p-12'] }] });
   });
 
   it('the field picker filters by search and groups fields', async () => {
     render(<Controlled initial={empty()} onChange={vi.fn()} />);
     await userEvent.click(screen.getByRole('button', { name: 'Add condition' }));
-    expect(screen.getByRole('group', { name: 'Persona' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Cliente' })).toBeInTheDocument();
     await userEvent.type(screen.getByRole('combobox', { name: 'Search fields' }), 'gio');
     expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Giorni']);
   });
@@ -97,7 +98,7 @@ describe('ConditionBuilder', () => {
   });
 
   it('boolean field has no value control', () => {
-    render(<Controlled initial={{ op: 'and', items: [{ field: 'piva', operator: 'is_false', value: null }] }} onChange={vi.fn()} />);
+    render(<Controlled initial={{ op: 'and', items: [{ field: 'vip', operator: 'is_false', value: null }] }} onChange={vi.fn()} />);
     const row = screen.getByTestId('fs-cond-leaf');
     expect(within(row).queryByRole('textbox')).not.toBeInTheDocument();
     expect(within(row).queryByRole('spinbutton')).not.toBeInTheDocument();
@@ -107,14 +108,37 @@ describe('ConditionBuilder', () => {
   it('enum with "in" shows toggle chips that emit values', async () => {
     const onChange = vi.fn();
     render(<Controlled initial={{ op: 'and', items: [{ field: 'tipo', operator: 'in', value: [] }] }} onChange={onChange} />);
-    await userEvent.click(screen.getByRole('button', { name: 'ROL' }));
-    expect(onChange).toHaveBeenLastCalledWith({ op: 'and', items: [{ field: 'tipo', operator: 'in', value: ['rol'] }] });
-    expect(screen.getByRole('button', { name: 'ROL' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'Cambio' }));
+    expect(onChange).toHaveBeenLastCalledWith({ op: 'and', items: [{ field: 'tipo', operator: 'in', value: ['cambio'] }] });
+    expect(screen.getByRole('button', { name: 'Cambio' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('a ref field searches through resolveRefOptions and emits the chosen ids', async () => {
+    const onChange = vi.fn();
+    const resolve = vi.fn(async (refType: string, query: string) =>
+      [
+        { value: 'c-1', label: 'Rossi Srl' },
+        { value: 'c-2', label: 'Bianchi Spa' },
+      ].filter((o) => refType === 'cliente' && o.label.toLowerCase().includes(query.toLowerCase())),
+    );
+    render(<ConditionBuilder fields={fields} value={{ op: 'and', items: [{ field: 'cliente', operator: 'in', value: [] }] }} onChange={onChange} resolveRefOptions={resolve} />);
+    await userEvent.type(screen.getByRole('combobox', { name: 'Cliente – Value' }), 'ros');
+    expect(resolve).toHaveBeenLastCalledWith('cliente', 'ros');
+    await userEvent.click(await screen.findByRole('option', { name: 'Rossi Srl' }));
+    expect(onChange).toHaveBeenLastCalledWith({ op: 'and', items: [{ field: 'cliente', operator: 'in', value: ['c-1'] }] });
+  });
+
+  it('a chosen ref shows its label and can be removed', async () => {
+    const onChange = vi.fn();
+    const resolve = vi.fn(() => [{ value: 'c-1', label: 'Rossi Srl' }]);
+    render(<ConditionBuilder fields={fields} value={{ op: 'and', items: [{ field: 'cliente', operator: 'in', value: ['c-1'] }] }} onChange={onChange} resolveRefOptions={resolve} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Remove Rossi Srl' }));
+    expect(onChange).toHaveBeenLastCalledWith({ op: 'and', items: [{ field: 'cliente', operator: 'in', value: [] }] });
   });
 
   it('removes a condition', async () => {
     const onChange = vi.fn();
-    render(<Controlled initial={{ op: 'and', items: [{ field: 'piva', operator: 'is_true', value: null }] }} onChange={onChange} />);
+    render(<Controlled initial={{ op: 'and', items: [{ field: 'vip', operator: 'is_true', value: null }] }} onChange={onChange} />);
     await userEvent.click(screen.getByRole('button', { name: 'Remove' }));
     expect(onChange).toHaveBeenLastCalledWith({ op: 'and', items: [] });
   });

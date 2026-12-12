@@ -68,12 +68,12 @@ final class ApiSurfaceTest extends TestCase
     #[Test]
     public function every_route_is_403_json_with_the_default_authorizer(): void
     {
-        $this->seedDefinition('ferie', draft: 1);
+        $this->seedDefinition('rimborsi', draft: 1);
         $this->seedRun('r1', $this->validGraph(), ['t' => ['status' => 'succeeded']]);
 
         foreach ($this->studioRoutes() as $route) {
             [$method, $uri] = explode(' ', $route, 2);
-            $uri = str_replace(['{id}', '{runId}', '{nodeId}'], ['ferie', 'r1', 't'], $uri);
+            $uri = str_replace(['{id}', '{runId}', '{nodeId}'], ['rimborsi', 'r1', 't'], $uri);
 
             $response = $this->json($method, '/' . $uri, ['graph' => $this->validGraph(), 'baseChecksum' => null, 'input' => [], 'version' => 1, 'checksum' => 'x']);
 
@@ -81,7 +81,7 @@ final class ApiSurfaceTest extends TestCase
             $this->assertSame('Forbidden.', $response->json('message'), $route);
         }
 
-        $this->assertSame(1, $this->latestStored('ferie')->version);
+        $this->assertSame(1, $this->latestStored('rimborsi')->version);
     }
 
     #[Test]

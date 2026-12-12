@@ -11,7 +11,7 @@ use Padosoft\LaravelFlow\FlowEngine;
 use Padosoft\LaravelFlow\Graph\GraphSerializer;
 
 /**
- * Demo data: `ferie` (trigger → decide, published v1), `conflitto` (same
+ * Demo data: `rimborsi` (trigger → decide, published v1), `conflitto` (same
  * graph, for the stale-draft scenario) and `avvisi` (… → notify that fails),
  * run once so the demo has a real failed run to open and retry.
  */
@@ -25,7 +25,7 @@ final class StudioDemoSeeder extends Seeder
         ];
         $wire = ['sourceNodeId' => 't', 'sourcePortKey' => 'out', 'targetNodeId' => 'decide', 'targetPortKey' => 'in'];
 
-        foreach (['ferie', 'conflitto'] as $name) {
+        foreach (['rimborsi', 'conflitto'] as $name) {
             $draft = $definitions->createDraft($name, $serializer->fromArray($this->envelope($base, [$wire])));
             $definitions->publish($name, $draft->version);
         }

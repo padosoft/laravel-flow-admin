@@ -3,10 +3,10 @@ import { ConditionBuilder } from '../src/conditions/ConditionBuilder';
 import type { ConditionField, ConditionGroup, FieldRenderer } from '../src/types';
 
 export const harnessFields: ConditionField[] = [
-  { key: 'reparto', label: 'Department', type: 'reparto', renderer: 'chips', group: 'Request', props: { options: [{ value: 'r-1', label: 'Warehouse' }, { value: 'r-2', label: 'Sales' }] } },
+  { key: 'progetto', label: 'Project', type: 'ref', refType: 'project', renderer: 'chips', group: 'Request', props: { options: [{ value: 'p-1', label: 'Alpha' }, { value: 'p-2', label: 'Beta' }] } },
   { key: 'giorni', label: 'Days', type: 'number', unit: 'days', group: 'Request' },
-  { key: 'tipo', label: 'Type', type: 'enum', options: [{ value: 'ferie', label: 'Holiday' }, { value: 'rol', label: 'Leave' }], group: 'Request' },
-  { key: 'piva', label: 'Freelancer', type: 'bool', group: 'Person' },
+  { key: 'tipo', label: 'Type', type: 'enum', options: [{ value: 'reso', label: 'Return' }, { value: 'cambio', label: 'Exchange' }], group: 'Request' },
+  { key: 'vip', label: 'VIP customer', type: 'boolean', group: 'Customer' },
 ];
 
 /** Stand-in for a host reference control: emits ids, shows labels. */

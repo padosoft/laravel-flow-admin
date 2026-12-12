@@ -22,9 +22,9 @@ final class DryRunEndpointTest extends TestCase
         $engine = $this->fakeEngine();
         $engine->dryRunResult = new GraphRunResult('dry-9', RunState::Failed,
             ['n1' => NodeState::Succeeded, 'n2' => NodeState::Failed], ['n1' => ['ok' => true]], ['n2' => 'boom']);
-        $this->seedDefinition('ferie', published: 1, draft: 2);
+        $this->seedDefinition('rimborsi', published: 1, draft: 2);
 
-        $this->postJson(route('flow-studio.definitions.dry-run', 'ferie'), ['input' => ['richiesta_id' => 9]])
+        $this->postJson(route('flow-studio.definitions.dry-run', 'rimborsi'), ['input' => ['richiesta_id' => 9]])
             ->assertOk()
             ->assertExactJson(['result' => [
                 'runId' => 'dry-9',
@@ -34,7 +34,7 @@ final class DryRunEndpointTest extends TestCase
                 'errors' => ['n2' => 'boom'],
             ]]);
 
-        $this->assertSame([['dryRunDefinition', 'ferie', 2, ['richiesta_id' => 9]]], $engine->calls);
+        $this->assertSame([['dryRunDefinition', 'rimborsi', 2, ['richiesta_id' => 9]]], $engine->calls);
     }
 
     #[Test]
@@ -43,9 +43,9 @@ final class DryRunEndpointTest extends TestCase
         $this->allowAll();
         $engine = $this->fakeEngine();
         // drafts v1..v3, v3 published: v1 and v2 stay `draft` in the core.
-        $this->seedDefinition('ferie', published: 3);
+        $this->seedDefinition('rimborsi', published: 3);
 
-        $this->postJson(route('flow-studio.definitions.dry-run', 'ferie'), ['input' => []])->assertOk();
+        $this->postJson(route('flow-studio.definitions.dry-run', 'rimborsi'), ['input' => []])->assertOk();
 
         $this->assertSame(3, $engine->calls[0][2]);
     }
@@ -55,9 +55,9 @@ final class DryRunEndpointTest extends TestCase
     {
         $this->allowAll();
         $engine = $this->fakeEngine();
-        $this->seedDefinition('ferie', published: 1, draft: 2);
+        $this->seedDefinition('rimborsi', published: 1, draft: 2);
 
-        $this->postJson(route('flow-studio.definitions.dry-run', 'ferie'), ['input' => [], 'version' => 1])->assertOk();
+        $this->postJson(route('flow-studio.definitions.dry-run', 'rimborsi'), ['input' => [], 'version' => 1])->assertOk();
 
         $this->assertSame(1, $engine->calls[0][2]);
     }
@@ -68,9 +68,9 @@ final class DryRunEndpointTest extends TestCase
         $this->allowAll();
         $engine = $this->fakeEngine();
         $engine->dryRunResult = new GraphRunResult('dry-1', RunState::Succeeded, ['n1' => NodeState::Succeeded], ['n1' => ['password' => 'hunter2', 'name' => 'x']], []);
-        $this->seedDefinition('ferie', draft: 1);
+        $this->seedDefinition('rimborsi', draft: 1);
 
-        $response = $this->postJson(route('flow-studio.definitions.dry-run', 'ferie'), ['input' => []])->assertOk();
+        $response = $this->postJson(route('flow-studio.definitions.dry-run', 'rimborsi'), ['input' => []])->assertOk();
 
         $this->assertNotSame('hunter2', $response->json('result.nodeOutputs.n1.password'));
         $this->assertSame('x', $response->json('result.nodeOutputs.n1.name'));
@@ -82,9 +82,9 @@ final class DryRunEndpointTest extends TestCase
         $this->allowAll();
         $engine = $this->fakeEngine();
         $engine->dryRunResult = new GraphRunResult('dry-1', RunState::Succeeded, [], [], []);
-        $this->seedDefinition('ferie', draft: 1);
+        $this->seedDefinition('rimborsi', draft: 1);
 
-        $body = (string) $this->postJson(route('flow-studio.definitions.dry-run', 'ferie'), ['input' => []])->getContent();
+        $body = (string) $this->postJson(route('flow-studio.definitions.dry-run', 'rimborsi'), ['input' => []])->getContent();
 
         $this->assertStringContainsString('"errors":{}', $body);
         $this->assertStringContainsString('"nodeStates":{}', $body);
@@ -104,9 +104,9 @@ final class DryRunEndpointTest extends TestCase
     {
         $this->allowAll(deny: ['dryRun']);
         $engine = $this->fakeEngine();
-        $this->seedDefinition('ferie', draft: 1);
+        $this->seedDefinition('rimborsi', draft: 1);
 
-        $this->postJson(route('flow-studio.definitions.dry-run', 'ferie'), ['input' => []])->assertForbidden();
+        $this->postJson(route('flow-studio.definitions.dry-run', 'rimborsi'), ['input' => []])->assertForbidden();
 
         $this->assertSame([], $engine->calls);
     }
@@ -116,12 +116,12 @@ final class DryRunEndpointTest extends TestCase
     {
         $this->allowAll();
         $this->fakeEngine();
-        $this->seedDefinition('ferie', draft: 1);
+        $this->seedDefinition('rimborsi', draft: 1);
 
         for ($i = 0; $i < 30; $i++) {
-            $this->postJson(route('flow-studio.definitions.dry-run', 'ferie'), ['input' => []])->assertOk();
+            $this->postJson(route('flow-studio.definitions.dry-run', 'rimborsi'), ['input' => []])->assertOk();
         }
 
-        $this->postJson(route('flow-studio.definitions.dry-run', 'ferie'), ['input' => []])->assertStatus(429);
+        $this->postJson(route('flow-studio.definitions.dry-run', 'rimborsi'), ['input' => []])->assertStatus(429);
     }
 }

@@ -145,5 +145,5 @@ function RunPage({ id }: { id: string }) {
 
 const run = params.get('run');
 createRoot(document.getElementById('root')!).render(
-  <StrictMode>{run ? <RunPage id={run} /> : <DefinitionPage id={params.get('definition') ?? 'ferie'} />}</StrictMode>,
+  <StrictMode>{run ? <RunPage id={run} /> : <DefinitionPage id={params.get('definition') ?? 'rimborsi'} />}</StrictMode>,
 );

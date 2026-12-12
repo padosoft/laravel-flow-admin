@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import type { FieldRenderer } from '../types';
+import type { FieldRenderer, ResolveRefOptions } from '../types';
 
 export interface FieldIds {
   id: string;
@@ -17,3 +17,6 @@ export const FormReadOnlyContext = createContext(false);
 
 /** Host renderers available to nested controls (e.g. the conditions builder inside a form). */
 export const RenderersContext = createContext<Record<string, FieldRenderer>>({});
+
+/** Host lookup for `ref` condition fields, provided by FlowStudio to nested ConditionBuilders. */
+export const RefOptionsContext = createContext<ResolveRefOptions | undefined>(undefined);
