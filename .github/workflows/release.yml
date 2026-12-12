@@ -1,6 +1,6 @@
 name: release
 
-# Runs on a v* tag (pushed by a maintainer): publishes @padosoft/flow-studio to GitHub Packages
+# Runs on a v* tag (pushed by a maintainer): runs every check, then publishes @padosoft/flow-studio to GitHub Packages
 # and creates the GitHub release with the CHANGELOG section of that version. Packagist updates
 # from the tag webhook.
 on:
@@ -9,8 +9,39 @@ on:
       - 'v*'
 
 jobs:
+  checks:
+    name: Quality and tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, pdo, pdo_sqlite, sqlite3, intl
+          coverage: none
+          tools: composer:v2
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: composer update --no-interaction --no-progress --prefer-dist
+      - run: composer quality
+      - run: npm ci
+      - run: npm run quality -w js
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:ct -w js
+      - run: npm run test:e2e -w js
+        env:
+          CI: 'true'
+
   npm:
     name: Publish @padosoft/flow-studio
+    needs: checks
     runs-on: ubuntu-latest
     permissions:
       contents: read

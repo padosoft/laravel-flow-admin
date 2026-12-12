@@ -58,4 +58,28 @@ final class PackageMetadataTest extends TestCase
             $this->assertStringContainsString($needle, $readme, $needle);
         }
     }
+
+    #[Test]
+    public function the_composer_dist_ships_only_the_php_package(): void
+    {
+        $attributes = (string) file_get_contents(dirname(__DIR__, 2) . '/.gitattributes');
+
+        foreach (['/js', '/workbench', '/testbench.yaml', '/package.json', '/package-lock.json', '/.superpowers'] as $path) {
+            $this->assertMatchesRegularExpression('#^' . preg_quote($path, '#') . '\s+export-ignore$#m', $attributes, $path);
+        }
+    }
+
+    #[Test]
+    public function the_release_workflow_runs_every_check_before_publishing(): void
+    {
+        $workflow = (string) file_get_contents(dirname(__DIR__, 2) . '/.github/workflows/release.yml');
+        $publish = strpos($workflow, 'npm publish -w js');
+
+        $this->assertNotFalse($publish);
+        foreach (['composer quality', 'npm run quality -w js', 'npm run test:ct -w js', 'npm run test:e2e -w js'] as $check) {
+            $at = strpos($workflow, $check);
+            $this->assertNotFalse($at, $check);
+            $this->assertLessThan($publish, $at, "{$check} must run before npm publish");
+        }
+    }
 }
