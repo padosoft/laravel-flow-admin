@@ -1,14 +1,12 @@
 import { useContext, useId, type JSX } from 'react';
 import { useLabels } from '../labels/LabelsContext';
-import type { FieldRenderer, JSONSchema, NodeTypeSchema } from '../types';
+import type { FieldRenderer, JSONSchema, UiField, UiSchema } from '../types';
 import { builtinRenderers } from './builtinRenderers';
 import { FieldContext, FormReadOnlyContext, RenderersContext } from './fieldContext';
 
-type UiSchema = NodeTypeSchema['uiSchema'];
-
 export interface SchemaFormProps {
   schema: JSONSchema;
-  uiSchema?: UiSchema;
+  uiSchema?: UiSchema | undefined;
   value: Record<string, unknown>;
   onChange(v: Record<string, unknown>): void;
   renderers: Record<string, FieldRenderer>;
@@ -33,17 +31,39 @@ export function inferRenderer(s: JSONSchema): keyof typeof builtinRenderers | 'o
   return 'json';
 }
 
+const isUiField = (v: unknown): v is UiField => v !== null && typeof v === 'object' && typeof (v as { renderer?: unknown }).renderer === 'string';
+
+/**
+ * The control of `name` and the uiSchema of its children, merging the nested form
+ * (`name: { child: {...} }`) with dotted path keys (`'name.child'`, which win).
+ */
+function uiEntryFor(uiSchema: UiSchema | undefined, name: string): { ui: UiField | undefined; children: UiSchema | undefined } {
+  if (!uiSchema) return { ui: undefined, children: undefined };
+
+  const own = Object.prototype.hasOwnProperty.call(uiSchema, name) ? uiSchema[name] : undefined;
+  const ui = isUiField(own) ? own : undefined;
+  const children: UiSchema = own && !ui && typeof own === 'object' ? { ...(own as UiSchema) } : {};
+  const prefix = `${name}.`;
+
+  for (const [key, entry] of Object.entries(uiSchema)) {
+    if (key.startsWith(prefix) && key.length > prefix.length) children[key.slice(prefix.length)] = entry;
+  }
+
+  return { ui, children: Object.keys(children).length > 0 ? children : undefined };
+}
+
 function formatCount(n: number): string {
   const lang = typeof document !== 'undefined' && document.documentElement.lang ? document.documentElement.lang : undefined;
 
   return new Intl.NumberFormat(lang, { useGrouping: 'always' } as unknown as Intl.NumberFormatOptions).format(n);
 }
 
-function Field({ name, schema, required, ui, value, onChange, renderers, errors, pointer }: {
+function Field({ name, schema, required, ui, childUi, value, onChange, renderers, errors, pointer }: {
   name: string;
   schema: JSONSchema;
   required: boolean;
-  ui: { renderer: string; props?: Record<string, unknown> } | undefined;
+  ui: UiField | undefined;
+  childUi: UiSchema | undefined;
   value: unknown;
   onChange: (v: unknown) => void;
   renderers: Record<string, FieldRenderer>;
@@ -65,7 +85,7 @@ function Field({ name, schema, required, ui, value, onChange, renderers, errors,
     return (
       <fieldset className="fs-fieldset">
         <legend className="fs-label">{title}</legend>
-        <Fields schema={schema} uiSchema={undefined} value={nested} onChange={onChange} renderers={renderers} errors={errors} base={pointer} />
+        <Fields schema={schema} uiSchema={childUi} value={nested} onChange={onChange} renderers={renderers} errors={errors} base={pointer} />
       </fieldset>
     );
   }
@@ -116,7 +136,7 @@ function Field({ name, schema, required, ui, value, onChange, renderers, errors,
 
 function Fields({ schema, uiSchema, value, onChange, renderers, errors, base }: {
   schema: JSONSchema;
-  uiSchema: UiSchema;
+  uiSchema: UiSchema | undefined;
   value: Record<string, unknown>;
   onChange(v: Record<string, unknown>): void;
   renderers: Record<string, FieldRenderer>;
@@ -127,24 +147,29 @@ function Fields({ schema, uiSchema, value, onChange, renderers, errors, base }: 
 
   return (
     <>
-      {Object.entries(schema.properties ?? {}).map(([name, prop]) => (
-        <Field
-          key={name}
-          name={name}
-          schema={prop}
-          required={required.has(name)}
-          ui={uiSchema?.[name]}
-          value={value[name]}
-          onChange={(v) => {
-            const next = { ...value, [name]: v };
-            if (v === undefined) delete next[name];
-            onChange(next);
-          }}
-          renderers={renderers}
-          errors={errors}
-          pointer={`${base}/${name}`}
-        />
-      ))}
+      {Object.entries(schema.properties ?? {}).map(([name, prop]) => {
+        const { ui, children } = uiEntryFor(uiSchema, name);
+
+        return (
+          <Field
+            key={name}
+            name={name}
+            schema={prop}
+            required={required.has(name)}
+            ui={ui}
+            childUi={children}
+            value={value[name]}
+            onChange={(v) => {
+              const next = { ...value, [name]: v };
+              if (v === undefined) delete next[name];
+              onChange(next);
+            }}
+            renderers={renderers}
+            errors={errors}
+            pointer={`${base}/${name}`}
+          />
+        );
+      })}
     </>
   );
 }

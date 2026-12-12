@@ -296,6 +296,17 @@ A `ref` field picks its control in this order: the host renderer named by `rende
 
 Builtin field controls: `text`, `textarea`, `number`, `boolean`, `select`, `multiselect`, `json`, `conditions` (a `ConditionBuilder` whose fields come from `uiSchema[field].props.fields`). Without a `uiSchema` entry the JSON schema type decides. `writeOnly` fields render as an empty password input and are sent only when typed.
 
+Fields of nested objects are addressed in `uiSchema` with a dotted path key or with a nested map (an entry without `renderer`); both forms can be mixed, and a dotted key wins on the same field. An entry with `renderer` on an object property renders the whole object with that control.
+
+```php
+uiSchema: [
+    'approver.id' => ['renderer' => 'person'],                                   // dotted path
+    'params' => ['mode' => ['renderer' => 'select', 'props' => ['options' => [   // nested map
+        ['value' => 'fast', 'label' => 'Fast'], ['value' => 'safe', 'label' => 'Safe'],
+    ]]]],
+],
+```
+
 ### A host renderer
 
 ```tsx
