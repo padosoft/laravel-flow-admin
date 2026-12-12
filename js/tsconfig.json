@@ -16,7 +16,8 @@
     "resolveJsonModule": true,
     "allowImportingTsExtensions": false,
     "noEmit": true,
-    "types": ["vitest/globals", "@testing-library/jest-dom", "node"]
+    "types": ["vitest/globals", "@testing-library/jest-dom", "node"],
+    "paths": { "@padosoft/flow-studio": ["./src/index.ts"] }
   },
   "include": ["src", "ct", "e2e", "demo", "scripts", ".storybook", "*.ts"]
 }

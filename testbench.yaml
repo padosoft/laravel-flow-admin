@@ -3,3 +3,34 @@ laravel: '@testbench'
 providers:
   - Padosoft\LaravelFlow\LaravelFlowServiceProvider
   - Padosoft\LaravelFlowStudio\FlowStudioServiceProvider
+  - Workbench\App\Providers\WorkbenchServiceProvider
+
+# Used by `composer serve` (workbench) only; the PHPUnit suites boot their own providers.
+migrations:
+  - vendor/padosoft/laravel-flow/database/migrations
+
+seeders:
+  - Workbench\Database\Seeders\StudioDemoSeeder
+
+env:
+  - DB_CONNECTION=sqlite
+  - CACHE_STORE=file
+  - QUEUE_CONNECTION=sync
+  - SESSION_DRIVER=array
+  - LARAVEL_FLOW_PERSISTENCE_ENABLED=true
+
+workbench:
+  start: '/demo'
+  install: false
+  health: false
+  discovers:
+    web: true
+    api: false
+    commands: false
+    components: false
+    factories: false
+    views: false
+  build:
+    - create-sqlite-db
+    - db-wipe
+    - migrate-fresh

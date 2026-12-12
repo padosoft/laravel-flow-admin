@@ -49,6 +49,19 @@ interface InternalProps {
 
 const nodeTypes = { studio: StudioNode };
 const NODE_GAP = 140;
+const NODE_BOX = { w: 240, h: 84 };
+
+/** Moves `p` down (LR) or right (TB) until it does not cover an existing node. */
+function freeSpot(p: { x: number; y: number }, g: GraphV2, orientation: 'LR' | 'TB'): { x: number; y: number } {
+  const spot = { ...p };
+  const taken = g.nodes.map((n, i) => n.position ?? gridPosition(i));
+  for (let guard = 0; guard < 200 && taken.some((t) => Math.abs(t.x - spot.x) < NODE_BOX.w + 16 && Math.abs(t.y - spot.y) < NODE_BOX.h + 16); guard++) {
+    if (orientation === 'LR') spot.y += NODE_BOX.h + 40;
+    else spot.x += NODE_BOX.w + 40;
+  }
+
+  return spot;
+}
 
 function defaultsOf(schema: JSONSchema): Record<string, unknown> {
   const out: Record<string, unknown> = {};
@@ -251,7 +264,8 @@ function Studio({ catalog, value, onChange, renderers = {}, readOnly = false, or
           position = flow.screenToFlowPosition({ x: (box?.left ?? 0) + (box?.width ?? 0) / 2, y: (box?.top ?? 0) + (box?.height ?? 0) / 2 });
         }
       }
-      const { graph } = addNode(studio.latest.current, type, { x: Math.round(position.x), y: Math.round(position.y) }, defaultsOf(schema.configSchema));
+      const spot = at ? position : freeSpot(position, studio.latest.current, orientation);
+      const { graph } = addNode(studio.latest.current, type, { x: Math.round(spot.x), y: Math.round(spot.y) }, defaultsOf(schema.configSchema));
       studio.emit(graph);
     },
     [catalogMap, selectedId, studio, orientation, flow],

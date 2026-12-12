@@ -34,7 +34,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:demo": "vite build --config vite.demo.config.ts",
+    "build:demo": "npm run build && vite build --config vite.demo.config.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:ct": "playwright test -c playwright-ct.config.ts",

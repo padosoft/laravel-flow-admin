@@ -51,6 +51,17 @@ describe('FlowStudio', () => {
     expect(g.nodes[0]!.position).toEqual(expect.objectContaining({ x: expect.any(Number), y: expect.any(Number) }));
   });
 
+  it('new nodes never land on top of existing ones', async () => {
+    const onChange = vi.fn();
+    render(<Controlled initial={graphOf([])} onChange={onChange} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Notify' }));
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(screen.getByRole('button', { name: 'Wait' }));
+    const [a, b] = onChange.mock.lastCall![0].nodes.map((n: { position: { x: number; y: number } }) => n.position);
+    const overlap = Math.abs(a.x - b.x) < 240 && Math.abs(a.y - b.y) < 84;
+    expect(overlap).toBe(false);
+  });
+
   it('a new node takes the defaults of its config schema', async () => {
     const onChange = vi.fn();
     const catalog = [{ ...testCatalog[0]!, configSchema: { type: 'object', properties: { channel: { type: 'string', default: 'push' } } } }];
