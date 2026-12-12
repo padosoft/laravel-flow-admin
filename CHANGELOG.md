@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## 1.1.0 — 2026-12-12
+
+- `flow-studio.register_routes` (default `true`): set it to `false` and call `FlowStudio::routes()` inside your own route group to mount the 8 JSON routes behind your auth, tenancy and throttling. The JSON error shape also applies when the host adds a name prefix.
+
 ## 1.0.1 — 2026-12-12
 
 - Release under a version that does not collide with the legacy `1.0.0` tag of the former `laravel-flow-admin` repository, so Composer VCS installs resolve this package. No code changes.

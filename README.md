@@ -181,6 +181,27 @@ All under `{prefix}` (default `/flow-studio/api`), JSON in and out, named `flow-
 
 Errors: 403 `{message: "Forbidden."}`, 404 `{message: "Not found."}`, 409 lifecycle conflicts (including a retry of a run that has not finished), 422 validation (`errors: [{path, message}]`) or invalid graph (`errors: [{nodeId?, message}]`), 429 dry-run or retry throttle.
 
+### Mount the routes in your own group
+
+By default the routes register themselves under `flow-studio.prefix` with `flow-studio.middleware`. To put them behind your own authentication, tenancy and throttling, turn auto-registration off and mount them where you want:
+
+```php
+// config/flow-studio.php
+'register_routes' => false,
+'prefix' => '',
+'middleware' => [],
+
+// routes/api.php
+use Padosoft\LaravelFlowStudio\FlowStudio;
+
+Route::prefix('{tenant}/api/v1/studio')
+    ->middleware(['api', 'auth:sanctum', 'throttle:api'])
+    ->name('api.v1.')
+    ->group(fn () => FlowStudio::routes());
+```
+
+The route names keep the `flow-studio.` part (`api.v1.flow-studio.catalog`), so the JSON error shape still applies.
+
 ## Install the npm package
 
 The package is published on GitHub Packages. Add to the host `.npmrc` (with a token that can read packages, e.g. `GITHUB_TOKEN` in CI):

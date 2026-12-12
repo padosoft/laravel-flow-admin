@@ -7,6 +7,10 @@ use Padosoft\LaravelFlowStudio\Defaults\DenyAllStudioAuthorizer;
 use Padosoft\LaravelFlowStudio\Defaults\NullRunNodePresenter;
 
 return [
+    // Register the 8 JSON routes automatically. Set to false to mount them inside
+    // your own route group (auth, tenancy, throttling) with FlowStudio::routes().
+    'register_routes' => true,
+
     // URI prefix of the 8 JSON routes.
     'prefix' => 'flow-studio/api',
 
