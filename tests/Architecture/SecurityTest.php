@@ -63,4 +63,20 @@ final class SecurityTest extends TestCase
             $this->assertDoesNotMatchRegularExpression('/use Padosoft\\\\LaravelFlow\\\\(Persistence|Queue|Jobs|Console)\\\\/', $code, $path);
         }
     }
+
+    #[Test]
+    public function core_run_records_are_read_in_one_adapter_only(): void
+    {
+        // FlowRunRecord / FlowRunNodeRecord are @internal in the core although the
+        // @api repositories return them: one adapter maps them to plain arrays.
+        foreach ($this->sources() as $path => $code) {
+            if (str_ends_with($path, 'Support/CoreRunReader.php')) {
+                continue;
+            }
+
+            foreach (['Contracts\RunRepository;', 'Contracts\RunNodeRepository;', 'Models\FlowRunRecord', 'Models\FlowRunNodeRecord'] as $needle) {
+                $this->assertStringNotContainsString($needle, $code, $path);
+            }
+        }
+    }
 }

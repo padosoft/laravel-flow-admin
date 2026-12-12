@@ -11,14 +11,13 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Padosoft\LaravelFlow\Contracts\DefinitionRepository;
 use Padosoft\LaravelFlow\Contracts\PayloadRedactor;
-use Padosoft\LaravelFlow\Contracts\RunNodeRepository;
-use Padosoft\LaravelFlow\Contracts\RunRepository;
 use Padosoft\LaravelFlow\Exceptions\FlowExecutionException;
 use Padosoft\LaravelFlow\Graph\GraphSerializer;
 use Padosoft\LaravelFlowStudio\Contracts\RunNodePresenter;
 use Padosoft\LaravelFlowStudio\Contracts\StudioAuthorizer;
 use Padosoft\LaravelFlowStudio\Support\ActorResolver;
 use Padosoft\LaravelFlowStudio\Support\CatalogIndex;
+use Padosoft\LaravelFlowStudio\Support\CoreRunReader;
 use Padosoft\LaravelFlowStudio\Support\FlowEngineGateway;
 use Padosoft\LaravelFlowStudio\Support\RunPayloadFactory;
 use Padosoft\LaravelFlowStudio\Support\WriteOnlyConfig;
@@ -26,48 +25,23 @@ use Padosoft\LaravelFlowStudio\Support\WriteOnlyConfig;
 final class RunController
 {
     public function __construct(
-        private readonly RunRepository $runs,
+        private readonly CoreRunReader $runs,
         private readonly DefinitionRepository $definitions,
     ) {}
 
-    public function show(StudioAuthorizer $authorizer, Request $request, string $runId, RunNodeRepository $runNodes, CatalogIndex $catalog, PayloadRedactor $redactor, RunNodePresenter $presenter): JsonResponse
+    public function show(StudioAuthorizer $authorizer, Request $request, string $runId, CatalogIndex $catalog, PayloadRedactor $redactor, RunNodePresenter $presenter): JsonResponse
     {
         abort_unless($authorizer->viewRun($request, $runId), 403);
 
-        $run = $this->runs->find($runId);
+        $run = $this->runs->run($runId);
         abort_if($run === null, 404);
 
         $catalogByType = $catalog->byType($request);
-        $graph = WriteOnlyConfig::redact($this->runGraph($run->graph, $run->definition_name, $run->definition_version), $catalogByType);
-
-        $records = [];
-
-        foreach ($runNodes->forRun($runId) as $record) {
-            $records[$record->node_id] = [
-                'type' => $record->node_type,
-                'status' => $record->status,
-                'activePorts' => $record->active_ports,
-                'startedAt' => $record->started_at,
-                'finishedAt' => $record->finished_at,
-                'durationMs' => $record->duration_ms,
-                'attempts' => $record->attempts,
-                'error' => $record->error_message,
-                'input' => $record->inputs,
-                'output' => $record->outputs,
-            ];
-        }
-
+        $graph = WriteOnlyConfig::redact($this->runGraph($run['graph'], $run['definitionName'], $run['version']), $catalogByType);
         $factory = new RunPayloadFactory($redactor, $presenter, (int) config('flow-studio.output_preview_bytes', 2048));
+        unset($run['graph']);
 
-        return new JsonResponse($factory->make([
-            'id' => $run->id,
-            'status' => $run->status,
-            'definitionName' => $run->definition_name,
-            'version' => $run->definition_version,
-            'startedAt' => $run->started_at,
-            'finishedAt' => $run->finished_at,
-            'durationMs' => $run->duration_ms,
-        ], $graph, $records, $catalogByType, $authorizer->retry($request, $runId)));
+        return new JsonResponse($factory->make($run, $graph, $this->runs->nodes($runId), $catalogByType, $authorizer->retry($request, $runId)));
     }
 
     /**
@@ -84,7 +58,7 @@ final class RunController
         if ($from !== null) {
             $this->assertNodeInRun($runId, $from, 'fromNodeId');
         } else {
-            abort_if($this->runs->find($runId) === null, 404);
+            abort_if($this->runs->run($runId) === null, 404);
         }
 
         return self::started(fn (): string => $engine->retryRun($runId, $from, ActorResolver::for($authorizer, $request)));
@@ -104,10 +78,10 @@ final class RunController
 
     private function assertNodeInRun(string $runId, string $nodeId, string $field): void
     {
-        $run = $this->runs->find($runId);
+        $run = $this->runs->run($runId);
         abort_if($run === null, 404);
 
-        $graph = $this->runGraph($run->graph, $run->definition_name, $run->definition_version);
+        $graph = $this->runGraph($run['graph'], $run['definitionName'], $run['version']);
 
         foreach (is_array($graph['nodes'] ?? null) ? $graph['nodes'] : [] as $node) {
             if (is_array($node) && ($node['id'] ?? null) === $nodeId) {
