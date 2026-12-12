@@ -3,6 +3,7 @@ import { useLabels } from '../labels/LabelsContext';
 import { SchemaForm } from '../schema/SchemaForm';
 import { validateConfig } from '../schema/validateConfig';
 import type { FieldRenderer, GraphNodeV2, GraphV2, NodeTypeSchema } from '../types';
+import { Icon } from './Icon';
 
 export function Inspector({ node, graph, catalog, renderers, readOnly, onConfig, onDelete }: {
   node: GraphNodeV2 | null;
@@ -35,7 +36,7 @@ export function Inspector({ node, graph, catalog, renderers, readOnly, onConfig,
     <aside className="fs-inspector" aria-label={t('inspector.label')}>
       <div className="fs-inspector__head">
         <span className={`fs-inspector__icon fs-cat-bg--${schema?.category ?? 'flow'}`} aria-hidden="true">
-          <span className={`fs-icon fs-icon-${schema?.icon ?? 'lock'}`} />
+          <Icon name={schema?.icon ?? 'lock'} category={schema?.category} />
         </span>
         <div className="fs-grow">
           <div className="fs-inspector__title">{schema?.label ?? node.type}</div>

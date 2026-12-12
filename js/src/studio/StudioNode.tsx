@@ -5,6 +5,7 @@ import type { JSONSchema } from '../types';
 import { useLabels } from '../labels/LabelsContext';
 import { validateConfig } from '../schema/validateConfig';
 import { RenderHookContext, useStudioView } from './context';
+import { Icon } from './Icon';
 
 /** First two short string settings of the node (never a writeOnly one), else the type's description. */
 function summaryOf(description: string, config: Record<string, unknown>, configSchema: JSONSchema | undefined): string {
@@ -59,7 +60,7 @@ function StudioNodeImpl({ id, data, selected }: NodeProps<StudioFlowNode>) {
         <Handle key={p.id} id={p.id} type="target" position={inPos} className="fs-handle fs-handle--in" style={{ [along]: spread(i, inputs.length) }} aria-label={p.label} />
       ))}
       <div className="fs-node__cat">
-        <span className={`fs-icon fs-icon-${schema ? schema.icon : 'lock'}`} aria-hidden="true" />
+        <Icon name={schema ? schema.icon : 'lock'} category={schema?.category} />
         {schema ? t(`node.category.${category}`) : t('node.unknown')}
       </div>
       <div className="fs-node__title">{schema ? schema.label : node.type}</div>

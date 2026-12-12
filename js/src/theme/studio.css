@@ -102,6 +102,11 @@
 .fs-cat-bg--ai { background: var(--fs-cat-ai-50); color: var(--fs-ai); }
 .fs-cat-bg--action { background: var(--fs-cat-action-50); color: var(--fs-brand); }
 .fs-cat-bg--flow { background: var(--fs-cat-flow-50); color: var(--fs-ink-2); }
+/* Icons: inline SVG drawn with currentColor; theme with --fs-icon-size, --fs-icon-color, --fs-icon-stroke. */
+.fs-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; width: var(--fs-icon-size); height: var(--fs-icon-size); color: var(--fs-icon-color); line-height: 0; }
+.fs-icon__svg { display: var(--fs-icon-svg-display, block); width: 100%; height: 100%; stroke-width: var(--fs-icon-stroke); overflow: visible; }
+.fs-node__cat .fs-icon { width: var(--fs-icon-size-node); height: var(--fs-icon-size-node); }
+.fs-inspector__head .fs-inspector__icon .fs-icon { width: var(--fs-icon-size-inspector); height: var(--fs-icon-size-inspector); }
 .fs-grow { flex: 1; min-width: 0; }
 .fs-muted { color: var(--fs-muted); }
 .fs-badge { font: 600 12px/1 var(--fs-font); padding: 5px 9px; border-radius: 99px; background: var(--fs-warn-50); color: var(--fs-warn); }

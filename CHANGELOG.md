@@ -7,6 +7,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## 3.0.1 — 2026-12-12
+
+### Fixed
+
+- **Strict CSP**: node config validation no longer uses `ajv` (code generation through `new Function`), which failed with «Error compiling schema» under a Content-Security-Policy without `unsafe-eval` and left the "settings to fix" marker off. It now runs on the interpreted `@cfworker/json-schema` and reports the same keywords, params and messages as before (`validateConfig`, `validateConfigDetailed`); `format` stays an annotation and a schema with a dangling `$ref` still validates nothing. A test runs validation with `Function` and `eval` disabled.
+- **uiSchema for nested objects**: fields of nested objects are now resolved from dotted path keys (`'params.field'`, `'approver.id'`) and from a nested map (an entry without `renderer`), for host renderers, builtin controls and their props (e.g. `options`); the uiSchema is passed down to nested objects. New exported types `UiField` and `UiSchema`.
+- **Icons**: the `fs-icon-*` classes had no styles (empty squares in the palette). Palette, node, inspector and toolbar icons are now inline SVG for the standard categories (`trigger`, `condition`, `action`, `flow`, `ai`, `approval`, `notification`) plus `lock`, `undo`, `redo`, `grid` and a fallback; an unknown icon name falls back to the node category. Themable with `--fs-icon-color`, `--fs-icon-size`, `--fs-icon-size-node`, `--fs-icon-size-inspector`, `--fs-icon-stroke`, `--fs-icon-svg-display`.
+
 ## 3.0.0 — 2026-12-12
 
 **Laravel Flow Studio.** Major rewrite of `padosoft/laravel-flow-admin`: the Blade + Alpine admin panel is replaced by a React visual flow editor and run inspector (`@padosoft/flow-studio` on npm) on top of `padosoft/laravel-flow` 3.0. The 2.x line stays available for existing installs (`^2.4`): see [UPGRADE.md](UPGRADE.md) to move to 3.0.

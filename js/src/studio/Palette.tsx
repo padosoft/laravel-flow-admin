@@ -1,6 +1,7 @@
 import { useMemo, useState, type DragEvent } from 'react';
 import { useLabels } from '../labels/LabelsContext';
 import type { NodeCategory, NodeTypeSchema } from '../types';
+import { Icon } from './Icon';
 
 export const CATEGORY_ORDER: NodeCategory[] = ['trigger', 'condition', 'ai', 'action', 'flow'];
 export const DRAG_MIME = 'application/x-flow-studio-type';
@@ -51,7 +52,7 @@ export function Palette({ catalog, onAdd }: { catalog: NodeTypeSchema[]; onAdd(t
               onClick={() => !s.disabledReason && onAdd(s.type)}
             >
               <span className={`fs-palette__icon fs-cat-bg--${s.category}`} aria-hidden="true">
-                <span className={`fs-icon fs-icon-${s.disabledReason ? 'lock' : s.icon}`} />
+                <Icon name={s.disabledReason ? 'lock' : s.icon} category={s.category} />
               </span>
               {s.label}
             </button>

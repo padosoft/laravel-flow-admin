@@ -212,10 +212,10 @@ The package is published on GitHub Packages. Add to the host `.npmrc` (with a to
 ```
 
 ```bash
-npm install @padosoft/flow-studio @xyflow/react elkjs ajv
+npm install @padosoft/flow-studio @xyflow/react elkjs @cfworker/json-schema
 ```
 
-`@xyflow/react`, `elkjs` and `ajv` are regular dependencies (installed automatically); React 19 is a peer dependency.
+`@xyflow/react`, `elkjs` and `@cfworker/json-schema` are regular dependencies (installed automatically); React 19 is a peer dependency. Config validation is interpreted (no `eval`/`new Function`), so the editor works under a Content-Security-Policy without `unsafe-eval`.
 
 ## Mount the editor
 
@@ -296,6 +296,17 @@ A `ref` field picks its control in this order: the host renderer named by `rende
 
 Builtin field controls: `text`, `textarea`, `number`, `boolean`, `select`, `multiselect`, `json`, `conditions` (a `ConditionBuilder` whose fields come from `uiSchema[field].props.fields`). Without a `uiSchema` entry the JSON schema type decides. `writeOnly` fields render as an empty password input and are sent only when typed.
 
+Fields of nested objects are addressed in `uiSchema` with a dotted path key or with a nested map (an entry without `renderer`); both forms can be mixed, and a dotted key wins on the same field. An entry with `renderer` on an object property renders the whole object with that control.
+
+```php
+uiSchema: [
+    'approver.id' => ['renderer' => 'person'],                                   // dotted path
+    'params' => ['mode' => ['renderer' => 'select', 'props' => ['options' => [   // nested map
+        ['value' => 'fast', 'label' => 'Fast'], ['value' => 'safe', 'label' => 'Safe'],
+    ]]]],
+],
+```
+
 ### A host renderer
 
 ```tsx
@@ -368,6 +379,14 @@ Import `@padosoft/flow-studio/style.css` once. All colours, fonts and radii are 
 | `--fs-focus` | `#4338ca` |
 | `--fs-selected-ring` | `#ede9fe` |
 | `--fs-selected` | `#7c3aed` |
+| `--fs-icon-color` | `currentColor` |
+| `--fs-icon-size` | `14px` |
+| `--fs-icon-size-node` | `11px` |
+| `--fs-icon-size-inspector` | `18px` |
+| `--fs-icon-stroke` | `2` |
+| `--fs-icon-svg-display` | `block` |
+
+Icons are inline SVG (no fonts, no `data:` URIs, so they render under a strict CSP) drawn with `currentColor`. Builtins: `trigger`, `condition`, `action`, `flow`, `ai`, `approval`, `notification` (plus `lock`, `undo`, `redo`, `grid`); a node whose `icon` is not a builtin gets its category's icon, else a neutral fallback. Every icon keeps the `fs-icon fs-icon-{icon}` classes: to use your own, style `.fs-icon-{icon}` and set `--fs-icon-svg-display: none`.
 
 ## Labels
 

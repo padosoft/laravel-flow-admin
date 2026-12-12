@@ -63,6 +63,14 @@
   --fs-focus: #4338ca;
   --fs-selected-ring: #ede9fe;
   --fs-selected: #7c3aed;
+
+  /* Icons (inline SVG, drawn with currentColor) */
+  --fs-icon-color: currentColor;
+  --fs-icon-size: 14px;
+  --fs-icon-size-node: 11px;
+  --fs-icon-size-inspector: 18px;
+  --fs-icon-stroke: 2;
+  --fs-icon-svg-display: block;
 }
 
 /* Dark: on the root itself or on any ancestor (e.g. <html data-fs-theme="dark">). */

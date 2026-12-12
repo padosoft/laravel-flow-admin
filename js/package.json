@@ -1,6 +1,6 @@
 {
   "name": "@padosoft/flow-studio",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Visual editor (palette, canvas, JSON-schema inspector, nested AND/OR conditions) and run viewer for padosoft/laravel-flow graphs. React 19 + TypeScript.",
   "license": "Apache-2.0",
   "type": "module",
@@ -52,8 +52,8 @@
     "react-dom": "^19.0.0"
   },
   "dependencies": {
+    "@cfworker/json-schema": "^4.1.8",
     "@xyflow/react": "^12.12.1",
-    "ajv": "^8.20.0",
     "elkjs": "^0.10.2"
   },
   "devDependencies": {

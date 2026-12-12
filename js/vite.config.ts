@@ -22,7 +22,7 @@ export default defineConfig({
     },
     rollupOptions: {
       // Peer and runtime dependencies stay external: the host installs them once.
-      external: (id) => /^(react|react-dom|@xyflow\/react|elkjs|ajv)(\/|$)/.test(id) && !id.endsWith('.css'),
+      external: (id) => /^(react|react-dom|@xyflow\/react|elkjs|@cfworker\/json-schema)(\/|$)/.test(id) && !id.endsWith('.css'),
     },
     sourcemap: true,
     emptyOutDir: true,

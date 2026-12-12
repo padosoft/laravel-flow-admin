@@ -32,5 +32,7 @@ export type {
   RunNodeView,
   RunStatus,
   RunView,
+  UiField,
+  UiSchema,
 } from './types';
 export type { StudioLabels } from './labels/defaultLabels';

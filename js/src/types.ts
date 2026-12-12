@@ -26,6 +26,22 @@ export interface PortSchema {
   label: string;
 }
 
+/** The control of one config field: a host renderer or a builtin (`select`, `textarea`, …) and its props (e.g. `options`). */
+export interface UiField {
+  renderer: string;
+  props?: Record<string, unknown>;
+}
+
+/**
+ * Field → control. Nested object properties are addressed either with a dotted
+ * path key (`'approver.id': { renderer: 'person' }`) or with a nested map
+ * (`approver: { id: { renderer: 'person' } }`, an entry without `renderer`).
+ * An entry with `renderer` on an object property renders the whole object.
+ */
+export interface UiSchema {
+  [field: string]: UiField | UiSchema;
+}
+
 /** One palette entry, as served by `GET {prefix}/catalog`. */
 export interface NodeTypeSchema {
   type: string;
@@ -37,7 +53,7 @@ export interface NodeTypeSchema {
   inputs: { id: string; label: string }[];
   outputs: { id: string; label: string }[];
   configSchema: JSONSchema;
-  uiSchema?: { [field: string]: { renderer: string; props?: Record<string, unknown> } };
+  uiSchema?: UiSchema;
   disabledReason?: string;
 }
 

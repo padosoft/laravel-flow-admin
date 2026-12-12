@@ -160,4 +160,66 @@ describe('SchemaForm', () => {
     await userEvent.click(screen.getByRole('option', { name: 'Giorni' }));
     expect(onChange).toHaveBeenLastCalledWith({ where: { op: 'and', items: [{ field: 'giorni', operator: 'eq', value: null }] } });
   });
+
+  describe('uiSchema for nested objects', () => {
+    const schema = obj({
+      params: obj({ who: { type: 'integer', title: 'Who' }, mode: { type: 'string', title: 'Mode' }, note: { type: 'string', title: 'Note' } }),
+      approver: obj({ id: { type: 'integer', title: 'Approver' } }),
+    });
+    const person = vi.fn<FieldRenderer>(({ props }) => <div>{`PERSON ${String(props?.role ?? '')}`}</div>);
+    const modeOptions = { options: [{ value: 'a', label: 'Alpha' }, { value: 'b', label: 'Beta' }] };
+
+    it('reads dotted path keys (renderer, builtin widget and its options)', () => {
+      person.mockClear();
+      renderForm({
+        schema,
+        uiSchema: { 'params.who': { renderer: 'person', props: { role: 'lead' } }, 'params.mode': { renderer: 'select', props: modeOptions }, 'params.note': { renderer: 'textarea' }, 'approver.id': { renderer: 'person' } },
+        renderers: { person },
+      });
+      expect(screen.getByText('PERSON lead')).toBeInTheDocument();
+      expect(screen.getByText('PERSON')).toBeInTheDocument();
+      expect(within(screen.getByRole('combobox', { name: 'Mode' })).getByRole('option', { name: 'Beta' })).toBeInTheDocument();
+      expect(screen.getByRole('textbox', { name: 'Note' }).tagName).toBe('TEXTAREA');
+    });
+
+    it('reads the nested form, and passes it down to nested objects', () => {
+      renderForm({
+        schema,
+        uiSchema: { params: { who: { renderer: 'person', props: { role: 'lead' } }, mode: { renderer: 'select', props: modeOptions }, note: { renderer: 'textarea' } }, approver: { id: { renderer: 'person' } } },
+        renderers: { person },
+      });
+      expect(screen.getByText('PERSON lead')).toBeInTheDocument();
+      expect(screen.getByText('PERSON')).toBeInTheDocument();
+      expect(within(screen.getByRole('combobox', { name: 'Mode' })).getByRole('option', { name: 'Alpha' })).toBeInTheDocument();
+      expect(screen.getByRole('textbox', { name: 'Note' }).tagName).toBe('TEXTAREA');
+    });
+
+    it('mixes both forms (dotted keys win) and supports deeper paths', () => {
+      const deep = obj({ a: obj({ b: obj({ c: { type: 'string', title: 'C' } }) }) });
+      renderForm({ schema: deep, uiSchema: { a: { 'b.c': { renderer: 'textarea' } } } });
+      expect(screen.getByRole('textbox', { name: 'C' }).tagName).toBe('TEXTAREA');
+
+      renderForm({ schema, uiSchema: { params: { note: { renderer: 'text' } }, 'params.note': { renderer: 'textarea' } } });
+      expect(screen.getAllByRole('textbox', { name: 'Note' }).at(-1)!.tagName).toBe('TEXTAREA');
+    });
+
+    it('an entry with a renderer on an object property still renders the whole object', () => {
+      const whole = vi.fn<FieldRenderer>(() => <div>WHOLE</div>);
+      renderForm({ schema, uiSchema: { approver: { renderer: 'whole' } }, renderers: { whole } });
+      expect(screen.getByText('WHOLE')).toBeInTheDocument();
+      expect(screen.queryByRole('spinbutton', { name: 'Approver' })).not.toBeInTheDocument();
+    });
+
+    it('edits a nested field through a dotted-path renderer', async () => {
+      const onChange = vi.fn();
+      const pick: FieldRenderer = ({ onChange: set }) => (
+        <button type="button" onClick={() => set(7)}>
+          PICK
+        </button>
+      );
+      render(<Controlled schema={schema} uiSchema={{ 'approver.id': { renderer: 'pick' } }} renderers={{ pick }} initial={{ approver: {} }} onChange={onChange} />);
+      await userEvent.click(screen.getByRole('button', { name: 'PICK' }));
+      expect(onChange).toHaveBeenLastCalledWith({ approver: { id: 7 } });
+    });
+  });
 });

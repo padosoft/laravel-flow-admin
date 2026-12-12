@@ -18,7 +18,7 @@ final readonly class NodeTypeSchema
      * @param  list<Port>  $inputs
      * @param  list<Port>  $outputs
      * @param  array<string, mixed>  $configSchema  JSON Schema of the node config
-     * @param  array<string, array{renderer: string, props?: array<string, mixed>}>|null  $uiSchema
+     * @param  array<string, array<string, mixed>>|null  $uiSchema  field → `{renderer, props?}`; nested object fields by dotted path (`'approver.id'`) or by a nested map (an entry without `renderer`)
      */
     public function __construct(
         public string $type,
