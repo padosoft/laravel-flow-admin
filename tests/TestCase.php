@@ -14,8 +14,10 @@ use Padosoft\LaravelFlowStudio\Contracts\NodeCatalog;
 use Padosoft\LaravelFlowStudio\Contracts\StudioAuthorizer;
 use Padosoft\LaravelFlowStudio\FlowStudioServiceProvider;
 use Padosoft\LaravelFlowStudio\Schema\NodeTypeSchema;
+use Padosoft\LaravelFlowStudio\Support\FlowEngineGateway;
 use Padosoft\LaravelFlowStudio\Tests\Stubs\DemoActionNode;
 use Padosoft\LaravelFlowStudio\Tests\Stubs\DemoTriggerNode;
+use Padosoft\LaravelFlowStudio\Tests\Support\FakeEngineGateway;
 use Padosoft\LaravelFlowStudio\Tests\Support\RecordingAuthorizer;
 use Padosoft\LaravelFlowStudio\Tests\Support\RecordingCatalog;
 
@@ -65,6 +67,14 @@ abstract class TestCase extends Orchestra
         $this->app->instance(NodeCatalog::class, $catalog);
 
         return $catalog;
+    }
+
+    protected function fakeEngine(): FakeEngineGateway
+    {
+        $fake = new FakeEngineGateway;
+        $this->app->instance(FlowEngineGateway::class, $fake);
+
+        return $fake;
     }
 
     protected function definitions(): DefinitionRepository

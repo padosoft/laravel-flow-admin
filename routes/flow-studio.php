@@ -13,4 +13,9 @@ Route::prefix((string) config('flow-studio.prefix'))
     ->group(function (): void {
         Route::get('catalog', CatalogController::class)->name('catalog');
         Route::get('definitions/{id}', [DefinitionController::class, 'show'])->name('definitions.show');
+        Route::put('definitions/{id}/draft', [DefinitionController::class, 'saveDraft'])->name('definitions.draft');
+        Route::post('definitions/{id}/publish', [DefinitionController::class, 'publish'])->name('definitions.publish');
+        Route::post('definitions/{id}/dry-run', [DefinitionController::class, 'dryRun'])
+            ->middleware('throttle:' . config('flow-studio.dry_run_throttle'))
+            ->name('definitions.dry-run');
     });

@@ -14,6 +14,8 @@ use Padosoft\LaravelFlowStudio\Defaults\ArrayNodeCatalog;
 use Padosoft\LaravelFlowStudio\Defaults\DenyAllStudioAuthorizer;
 use Padosoft\LaravelFlowStudio\Defaults\NullRunNodePresenter;
 use Padosoft\LaravelFlowStudio\Http\StudioErrorResponder;
+use Padosoft\LaravelFlowStudio\Support\CoreFlowEngineGateway;
+use Padosoft\LaravelFlowStudio\Support\FlowEngineGateway;
 
 final class FlowStudioServiceProvider extends ServiceProvider
 {
@@ -24,6 +26,7 @@ final class FlowStudioServiceProvider extends ServiceProvider
         // bind (not singleton): host implementations may depend on the current request.
         $this->app->bind(StudioAuthorizer::class, fn ($app) => $app->make($this->configured('authorizer', DenyAllStudioAuthorizer::class)));
         $this->app->bind(NodeCatalog::class, fn ($app) => $app->make($this->configured('catalog', ArrayNodeCatalog::class)));
+        $this->app->bind(FlowEngineGateway::class, CoreFlowEngineGateway::class);
         $this->app->bind(RunNodePresenter::class, fn ($app) => $app->make($this->configured('presenter', NullRunNodePresenter::class)));
     }
 
