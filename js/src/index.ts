@@ -6,6 +6,7 @@ import type { ConditionField, ConditionGroup, FieldRenderer, GraphV2, NodeTypeSc
 import type { StudioLabels } from './labels/defaultLabels';
 
 export { defaultLabels } from './labels/defaultLabels';
+export { autoLayout } from './layout/autoLayout';
 
 const notImplemented = (): never => {
   throw new Error('not implemented');
@@ -45,9 +46,6 @@ export function RunTimeline(_p: {
   return notImplemented();
 }
 
-export function autoLayout(_g: GraphV2, _orientation: 'LR' | 'TB' = 'LR'): Promise<GraphV2> {
-  return Promise.reject(new Error('not implemented'));
-}
 
 export type {
   ConditionField,

@@ -21,7 +21,8 @@ export default defineConfig({
       cssFileName: 'style',
     },
     rollupOptions: {
-      external: ['react', 'react-dom', 'react/jsx-runtime', 'react-dom/client'],
+      // Peer and runtime dependencies stay external: the host installs them once.
+      external: (id) => /^(react|react-dom|@xyflow\/react|elkjs|ajv)(\/|$)/.test(id) && !id.endsWith('.css'),
     },
     sourcemap: true,
     emptyOutDir: true,
