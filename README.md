@@ -248,7 +248,8 @@ export function AutomationEditor({ id }: { id: string }) {
 | Prop | Type | |
 |---|---|---|
 | `catalog` | `NodeTypeSchema[]` | from `GET catalog` |
-| `value` / `onChange` | `GraphV2` | controlled graph; a new `value` that is not the last emitted one resets undo history |
+| `value` / `onChange` | `GraphV2` | controlled graph; every edit calls `onChange(newGraph)` (optional since 3.1). A `value` equal to the current graph (even a rebuilt copy) changes nothing, an edit of the same graph made by the host becomes one undo step, another graph (no node in common) restarts undo history |
+| `historyKey` | `string \| number` | 3.1: changing it restarts undo history explicitly (another definition opened) |
 | `renderers` | `Record<string, FieldRenderer>` | host controls named by `uiSchema` (`customer`, `project`, …); they override builtins with the same name |
 | `readOnly` | `boolean` | canvas and inspector only, no editing |
 | `run` | `RunView` | shows `run.graph`, read-only, painted with the executed path |
@@ -256,10 +257,70 @@ export function AutomationEditor({ id }: { id: string }) {
 | `labels` | `Partial<StudioLabels>` | replaces visible strings |
 | `onSelectNode` | `(id \| null) => void` | selection callback |
 | `resolveRefOptions` | `(refType, query) => RefOption[] \| Promise<RefOption[]>` | options of `ref` condition fields (see below) |
+| `touchMode`, `layout`, `onGraphChange`, `onRequestAddNode`, `selectedNodeId`, `commands`, `onCommandResult`, `ref` | | 3.1, see [Inside a mobile app / touch mode](#inside-a-mobile-app--touch-mode) |
 
 Also exported: `ConditionBuilder({fields, value, onChange, renderers?, readOnly?, labels?, resolveRefOptions?})`, `RunTimeline({run, onRetry?, onRerunNode?, labels?})` (retry buttons appear only with the callback, `run.can.retry` and a finished run; return the request's promise from the callback to keep them disabled until it settles), `autoLayout(graph, 'LR' | 'TB')`, `defaultLabels` and the types (`GraphV2`, `NodeTypeSchema`, `ConditionGroup`, `ConditionLeaf`, `ConditionField`, `RefOption`, `ResolveRefOptions`, `RunView`, `StudioLabels`, …).
 
 In read-only views (`readOnly` or `run`) host renderers receive `props.readOnly: true` and their `onChange` is ignored.
+
+### Inside a mobile app / touch mode
+
+Since 3.1 the Studio can run as **the canvas alone**, driven by a host that draws palette, inspector, toolbar and
+save itself, for instance a React Native app embedding it in an Expo DOM component (`'use dom'`). Everything that
+crosses that boundary is serializable: data goes in as props, callbacks are top-level and receive plain data, and
+commands can be sent as props (no nested functions needed). The Studio makes no network call.
+
+```tsx
+'use dom';
+import { FlowStudio, type GraphV2, type NodeTypeSchema, type StudioCommand } from '@padosoft/flow-studio';
+import '@padosoft/flow-studio/style.css';
+
+export default function StudioCanvas(props: {
+  catalog: NodeTypeSchema[];
+  graph: GraphV2;
+  selected: string | null;
+  commands: StudioCommand[];
+  onGraph: (g: GraphV2) => Promise<void>;
+  onSelect: (id: string | null) => Promise<void>;
+  onAdd: (at: { x: number; y: number }, after: string | null) => Promise<void>;
+}) {
+  return (
+    <div style={{ height: '100vh' }}>
+      <FlowStudio
+        catalog={props.catalog}
+        value={props.graph}
+        layout="canvas"
+        touchMode
+        selectedNodeId={props.selected}
+        commands={props.commands}
+        onGraphChange={props.onGraph}
+        onSelectNode={props.onSelect}
+        onRequestAddNode={props.onAdd}
+      />
+    </div>
+  );
+}
+```
+
+| Prop | Type | |
+|---|---|---|
+| `touchMode` | `boolean` | ports with a 44 px touch target on screen at any zoom, **two-tap connect** (tap an output, then the target block or one of its inputs; xyflow `connectOnClick`), blocks that can take the wire light up, an already used output is refused at the first tap, pinch to zoom and drag the background to pan, no box selection, bigger zoom buttons, no minimap, nothing behind hover |
+| `layout` | `'full' \| 'canvas'` | `canvas` hides the built-in toolbar, palette and inspector. The Studio then keeps its own working copy: the host does not need to echo every graph back; a `value` it passes later updates the canvas (same graph: one undo step), and late echoes of graphs already superseded are ignored |
+| `onGraphChange` | `(graph: GraphV2) => void` | same graphs as `onChange` (end of a drag, a wire, a command…) |
+| `onRequestAddNode` | `(position: {x, y}, afterNodeId: string \| null) => void` | double tap (double click) on an empty spot: open your palette. `position` is in canvas coordinates, `afterNodeId` the node selected before the tap |
+| `onSelectNode` | `(id: string \| null) => void` | open your inspector; also fired for selections made from code |
+| `selectedNodeId` | `string \| null` | selection driven by the host (`null` clears) |
+| `commands` | `StudioCommand[]` | each runs once per `id`: `addNode` (`nodeType`, `position?`, `after?` wires the first free output of that node to the new one, `select?`), `updateNodeConfig` (`nodeId`, `config`), `removeNodes` (`nodeIds`), `selectNode` (`nodeId`), `fitView`, `undo`, `redo`, `autoLayout`, `cancelConnect` |
+| `onCommandResult` | `(r: {id, type, ok, nodeId?}) => void` | outcome of each command (`nodeId`: the node added) |
+| `ref` | `Ref<FlowStudioHandle>` | the same commands as methods: `addNode(type, options?) => id \| null`, `updateNodeConfig(id, config)`, `removeNodes(ids)`, `selectNode(id \| null)`, `fitView()`, `undo()`, `redo()`, `autoLayout()`, `cancelConnect()`, `getGraph()`. Usable behind Expo's `useDOMImperativeHandle` |
+
+Typical loop: the canvas reports `onSelectNode(id)`, the native inspector edits that node's settings and sends them
+back either as a new `value` or as an `updateNodeConfig` command; undo and redo stay one history in the Studio. The
+native palette answers `onRequestAddNode` (or its own "add step" button) with an `addNode` command.
+
+Without `layout="canvas"` the full editor adapts to narrow containers too: below 760 px wide the canvas takes the full
+width with the palette above and the inspector below, and the minimap is hidden. See the Storybook stories
+"Studio/Touch + canvas only" (phone 390×844 and tablet 1194×834).
 
 ### Condition fields
 
@@ -392,6 +453,10 @@ Icons are inline SVG (no fonts, no `data:` URIs, so they render under a strict C
 
 Every visible string has a key. Pass the ones you want to change through the `labels` prop (`FlowStudio`, `ConditionBuilder`, `RunTimeline`); the rest keep the English defaults below. `{name}` placeholders are filled at render time.
 
+Since 3.1 the inspector's field errors are labels too: each violation is looked up as `validation.<keyword>` with the
+keyword's params as placeholders (`{limit}`, `{type}`, `{allowedValue}`, `{multipleOf}`, `{additionalProperty}`); a
+keyword without a label shows `field.invalid`.
+
 | Key | Default (English) |
 |---|---|
 | `palette.title` | Blocks |
@@ -423,6 +488,11 @@ Every visible string has a key. Pass the ones you want to change through the `la
 | `canvas.connectRefused.duplicate` | These blocks are already connected |
 | `canvas.connectRefused.unknown_port` | These ports cannot be connected |
 | `canvas.connectRefused.output_taken` | This output is already connected: use a Flow block to branch |
+| `canvas.hintTouch` | Pinch to zoom · drag the background to move · tap an output, then a block |
+| `canvas.emptyTouch` | Double-tap the canvas to add a block |
+| `canvas.connectPending` | Tap the block to connect “{output}” to |
+| `canvas.connectCancel` | Cancel |
+| `canvas.connected` | Connected |
 | `toolbar.label` | Editor toolbar |
 | `toolbar.undo` | Undo |
 | `toolbar.redo` | Redo |
@@ -450,6 +520,22 @@ Every visible string has a key. Pass the ones you want to change through the `la
 | `field.secretHelp` | Saved and hidden. Type to replace it. |
 | `field.json` | JSON value |
 | `field.choose` | Choose… |
+| `validation.required` | This field is required |
+| `validation.type` | Must be of type {type} |
+| `validation.minimum` | Must be at least {limit} |
+| `validation.maximum` | Must be at most {limit} |
+| `validation.exclusiveMinimum` | Must be greater than {limit} |
+| `validation.exclusiveMaximum` | Must be less than {limit} |
+| `validation.minLength` | Must be at least {limit} characters |
+| `validation.maxLength` | Must be at most {limit} characters |
+| `validation.minItems` | Choose at least {limit} items |
+| `validation.maxItems` | Choose at most {limit} items |
+| `validation.enum` | Choose one of the allowed values |
+| `validation.const` | Must be {allowedValue} |
+| `validation.pattern` | The format is not valid |
+| `validation.multipleOf` | Must be a multiple of {multipleOf} |
+| `validation.uniqueItems` | Items must not repeat |
+| `validation.additionalProperties` | Unexpected setting “{additionalProperty}” |
 | `conditions.label` | Conditions |
 | `conditions.and` | AND |
 | `conditions.or` | OR |

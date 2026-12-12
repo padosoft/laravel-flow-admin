@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useLabels } from '../labels/LabelsContext';
 import { SchemaForm } from '../schema/SchemaForm';
-import { validateConfig } from '../schema/validateConfig';
+import { localizeConfigErrors } from '../schema/localizeErrors';
+import { validateConfigDetailed } from '../schema/validateConfig';
 import type { FieldRenderer, GraphNodeV2, GraphV2, NodeTypeSchema } from '../types';
 import { Icon } from './Icon';
 
@@ -66,7 +67,7 @@ export function Inspector({ node, graph, catalog, renderers, readOnly, onConfig,
                 value={node.config}
                 renderers={renderers}
                 readOnly={readOnly}
-                errors={validateConfig(schema.configSchema, node.config)}
+                errors={localizeConfigErrors(validateConfigDetailed(schema.configSchema, node.config), t)}
                 onChange={(config) => onConfig(node.id, config)}
               />
             ) : schema.outputs.length === 0 ? (

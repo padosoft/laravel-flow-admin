@@ -216,3 +216,43 @@
 .fs-step__output { margin-top: 6px; font-size: 12px; }
 .fs-step__output pre { margin: 4px 0 0; padding: 8px; background: var(--fs-surface-sub); border-radius: 8px; overflow: auto; }
 .fs-step__actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+
+/* Canvas-only layout (3.1): the host draws toolbar, palette and inspector. */
+.fs-studio { container: fs-studio / inline-size; }
+.fs-studio--canvas { min-height: 0; }
+.fs-studio--canvas .fs-studio__body,
+.fs-studio--canvas.fs-studio--readonly .fs-studio__body { grid-template-columns: minmax(0, 1fr); }
+
+/* Narrow containers (phones, split views): the canvas takes the full width. */
+@container fs-studio (max-width: 760px) {
+  .fs-studio__body,
+  .fs-studio--readonly .fs-studio__body { display: flex; flex-direction: column; overflow: auto; }
+  .fs-canvas { flex: 1 0 360px; }
+  .fs-palette { flex: none; max-height: 168px; border-right: 0; border-bottom: 1px solid var(--fs-line); }
+  .fs-inspector { flex: none; border-left: 0; border-top: 1px solid var(--fs-line); }
+  .fs-toolbar { flex-wrap: wrap; }
+  .fs-root .react-flow__minimap { display: none; }
+  .fs-canvas__hint { max-width: calc(100% - 96px); text-align: center; }
+  .fs-studio--canvas .fs-studio__body { overflow: hidden; }
+  .fs-studio--canvas .fs-canvas { flex: 1 1 auto; min-height: 0; }
+}
+
+/* Touch mode (3.1): finger-sized targets, two-tap connect, nothing behind hover. */
+.fs-studio--touch .fs-canvas { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; }
+.fs-root.fs-studio--touch .fs-handle { width: 22px; height: 22px; border-width: 3px; }
+/* Invisible ring: a 44 px hit area on screen around every port (grows when zoomed out, capped so neighbours stay apart). */
+.fs-root.fs-studio--touch .fs-handle::before { content: ''; position: absolute; inset: max(-24px, calc(11px - 22px / var(--fs-zoom, 1))); border-radius: 50%; }
+.fs-studio--touch .fs-handle__label { left: 26px; font-size: 11px; padding: 3px 7px; }
+.fs-studio--touch[data-fs-orientation='TB'] .fs-handle__label { left: 50%; top: 26px; }
+.fs-studio--touch .react-flow__controls-button { width: 44px; height: 44px; }
+.fs-studio--touch .react-flow__controls-button svg { max-width: 18px; max-height: 18px; }
+.fs-root .fs-handle.clickconnecting { border-color: var(--fs-selected); box-shadow: 0 0 0 5px var(--fs-selected-ring); }
+.fs-studio--connecting .fs-node--connect-target { border-color: var(--fs-ok); box-shadow: 0 0 0 4px var(--fs-ok-50), var(--fs-shadow); }
+.fs-studio--connecting .fs-node--connect-source { box-shadow: 0 0 0 4px var(--fs-selected-ring), var(--fs-shadow); }
+.fs-root.fs-studio--touch[data-fs-connecting='source'] .fs-node--connect-target .fs-handle--in,
+.fs-root.fs-studio--touch[data-fs-connecting='target'] .fs-node--connect-target .fs-handle--out { width: 34px; height: 34px; border-color: var(--fs-ok); background: var(--fs-ok-50); }
+.fs-root.fs-studio--touch[data-fs-connecting] .fs-node--connect-target .fs-handle::before { inset: max(-24px, calc(17px - 22px / var(--fs-zoom, 1))); }
+.fs-studio--connecting[data-fs-connecting='source'] .fs-handle--out:not(.clickconnecting),
+.fs-studio--connecting[data-fs-connecting='target'] .fs-handle--in:not(.clickconnecting) { opacity: 0.35; }
+.fs-connect-bar { display: flex; align-items: center; gap: 10px; max-width: calc(100% - 24px); padding: 6px 6px 6px 14px; border-radius: 12px; background: var(--fs-ink); color: var(--fs-surface); font-size: 14px; box-shadow: var(--fs-shadow-pop); }
+.fs-connect-bar .fs-btn { min-height: 44px; padding: 0 14px; }
