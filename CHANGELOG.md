@@ -7,6 +7,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## 3.1.0 — 2026-12-12
+
+Touch and canvas-only mode for hosts that embed the Studio in a mobile app (e.g. an Expo DOM component), additive and compatible with 3.0.
+
+### Added
+
+- **`touchMode`**: ports with a 44 px touch target on screen at any zoom, two-tap connect (tap an output, then the target block or one of its inputs; xyflow `connectOnClick`), compatible blocks highlighted while connecting, an already used output refused at the first tap, a "tap the block…" bar with Cancel, pinch/pan, no box selection, bigger zoom controls, no minimap, nothing that needs hover.
+- **`layout="canvas"`**: hides the built-in toolbar, palette and inspector; the Studio keeps its own working copy, so the host does not have to echo every graph back, and late echoes of superseded graphs are ignored.
+- **Top-level callbacks with serializable arguments**: `onGraphChange(graph)`, `onRequestAddNode(position, afterNodeId)` (double tap on the background), `onCommandResult(result)`; `onSelectNode(id)` is now also fired for selections made from code.
+- **Host-driven editing**: `selectedNodeId`, `commands` (`addNode` with `position` / `after` / `select`, `updateNodeConfig`, `removeNodes`, `selectNode`, `fitView`, `undo`, `redo`, `autoLayout`, `cancelConnect`, each run once per `id`) and the same operations on a `ref` handle (`FlowStudioHandle`, with `getGraph()`).
+- **`historyKey`** to restart the undo history explicitly.
+- **Responsive layout**: below 760 px of container width the canvas takes the full width (palette above, inspector below, no minimap).
+- **Translatable field validation**: inspector errors use `validation.<keyword>` labels with the violation params as placeholders, falling back to `field.invalid`.
+- New exported types `FlowStudioProps`, `FlowStudioHandle`, `StudioCommand`, `StudioCommandResult`, `StudioLayout`, `AddNodeOptions`, `FlowPosition`; new label keys `canvas.hintTouch`, `canvas.emptyTouch`, `canvas.connectPending`, `canvas.connectCancel`, `canvas.connected`, `validation.*`.
+- Storybook "Studio/Touch + canvas only" (phone 390×844, tablet 1194×834) and Playwright component tests with touch emulation (two-tap connect, pinch, kept history).
+
+### Fixed
+
+- **Undo history no longer resets when the host passes an updated view of the same graph**: a structural copy of the current graph (e.g. after a JSON bridge) changes nothing, a host edit of the same graph (settings changed in a host inspector) becomes one undo step, coalesced per node like the built-in inspector. Only another graph (no node in common) or a new `historyKey` restarts it.
+- Field validation messages were always the English JSON Schema wording («must have required property…») whatever the `labels`.
+- `onChange` is optional (a canvas-only host may listen to `onGraphChange` alone).
+
 ## 3.0.1 — 2026-12-12
 
 ### Fixed
