@@ -44,7 +44,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "check:css": "node scripts/check-css.mjs",
-    "quality": "npm run lint && npm run typecheck && npm run test -- --typecheck && npm run build && npm run check:css"
+    "quality": "npm run lint && npm run typecheck && npm run test -- --typecheck && npm run build && npm run check:css",
+    "screenshots": "node scripts/storybook-screenshots.mjs"
   },
   "peerDependencies": {
     "react": "^19.0.0",

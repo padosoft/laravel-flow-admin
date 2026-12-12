@@ -65,7 +65,9 @@
   --fs-selected: #7c3aed;
 }
 
-.fs-root[data-fs-theme='dark'] {
+/* Dark: on the root itself or on any ancestor (e.g. <html data-fs-theme="dark">). */
+.fs-root[data-fs-theme='dark'],
+[data-fs-theme='dark'] .fs-root {
   --fs-bg: #0b1220;
   --fs-surface: #111a2c;
   --fs-surface-sub: #0f1727;
