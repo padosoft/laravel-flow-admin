@@ -2,30 +2,20 @@ import '@xyflow/react/dist/style.css';
 import './theme/theme.css';
 import './theme/studio.css';
 import type { JSX } from 'react';
-import type { FieldRenderer, GraphV2, NodeTypeSchema, RunView } from './types';
+import type { RunView } from './types';
 import type { StudioLabels } from './labels/defaultLabels';
 
 export { defaultLabels } from './labels/defaultLabels';
 export { autoLayout } from './layout/autoLayout';
 export { ConditionBuilder } from './conditions/ConditionBuilder';
+import { FlowStudio as FlowStudioImpl, type FlowStudioProps } from './studio/FlowStudio';
+
+/** Visual editor of a laravel-flow graph (contract §4), fully controlled through `value`/`onChange`. */
+export const FlowStudio: (props: FlowStudioProps) => JSX.Element = FlowStudioImpl;
 
 const notImplemented = (): never => {
   throw new Error('not implemented');
 };
-
-export function FlowStudio(_props: {
-  catalog: NodeTypeSchema[];
-  value: GraphV2;
-  onChange: (g: GraphV2) => void;
-  renderers?: Record<string, FieldRenderer>;
-  readOnly?: boolean;
-  run?: RunView;
-  orientation?: 'LR' | 'TB';
-  labels?: Partial<StudioLabels>;
-  onSelectNode?: (id: string | null) => void;
-}): JSX.Element {
-  return notImplemented();
-}
 
 export function RunTimeline(_p: {
   run: RunView;
