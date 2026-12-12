@@ -212,10 +212,10 @@ The package is published on GitHub Packages. Add to the host `.npmrc` (with a to
 ```
 
 ```bash
-npm install @padosoft/flow-studio @xyflow/react elkjs ajv
+npm install @padosoft/flow-studio @xyflow/react elkjs @cfworker/json-schema
 ```
 
-`@xyflow/react`, `elkjs` and `ajv` are regular dependencies (installed automatically); React 19 is a peer dependency.
+`@xyflow/react`, `elkjs` and `@cfworker/json-schema` are regular dependencies (installed automatically); React 19 is a peer dependency. Config validation is interpreted (no `eval`/`new Function`), so the editor works under a Content-Security-Policy without `unsafe-eval`.
 
 ## Mount the editor
 

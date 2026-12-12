@@ -52,8 +52,8 @@
     "react-dom": "^19.0.0"
   },
   "dependencies": {
+    "@cfworker/json-schema": "^4.1.8",
     "@xyflow/react": "^12.12.1",
-    "ajv": "^8.20.0",
     "elkjs": "^0.10.2"
   },
   "devDependencies": {
