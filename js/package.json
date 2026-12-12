@@ -1,6 +1,6 @@
 {
   "name": "@padosoft/flow-studio",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Visual editor (palette, canvas, JSON-schema inspector, nested AND/OR conditions) and run viewer for padosoft/laravel-flow graphs. React 19 + TypeScript.",
   "license": "Apache-2.0",
   "type": "module",
