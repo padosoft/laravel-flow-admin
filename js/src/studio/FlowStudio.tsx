@@ -189,6 +189,16 @@ function ZoomBadge() {
   return <span className="fs-zoom">{t('canvas.zoom', { percent: Math.round(zoom * 100) })}</span>;
 }
 
+/** Publishes the zoom as `--fs-zoom` on the canvas, so touch hit areas stay finger-sized on screen. */
+function ZoomVar({ target }: { target: { current: HTMLElement | null } }) {
+  const zoom = useStore((s) => s.transform[2]);
+  useLayoutEffect(() => {
+    target.current?.style.setProperty('--fs-zoom', String(zoom));
+  }, [target, zoom]);
+
+  return null;
+}
+
 type StudioProps = Omit<FlowStudioProps, 'ref'> & InternalProps & { handleRef?: Ref<FlowStudioHandle> | undefined };
 
 function Studio({
@@ -470,7 +480,9 @@ function Studio({
 
   /** Second tap on a node body: wire to its first input (or from its first free output). */
   const onNodeClick = useCallback(
-    (_: ReactMouseEvent, node: StudioFlowNode) => {
+    (e: ReactMouseEvent, node: StudioFlowNode) => {
+      // A tap on a port is handled by xyflow itself (and just started or ended the connection).
+      if ((e.target as Element).closest('.react-flow__handle')) return;
       const start = store.getState().connectionClickStartHandle;
       if (!start || readOnly) return;
       cancelConnect();
@@ -638,7 +650,7 @@ function Studio({
   return (
     <StudioViewContext.Provider value={view}>
       <RenderHookContext.Provider value={renderHook}>
-        <div className={classes.join(' ')} data-fs-orientation={orientation} data-fs-layout={layout} onKeyDown={onKeyDown}>
+        <div className={classes.join(' ')} data-fs-orientation={orientation} data-fs-layout={layout} data-fs-connecting={connectFrom?.type} onKeyDown={onKeyDown}>
           {canvasOnly ? null : (
             <Toolbar readOnly={readOnly} canUndo={studio.canUndo} canRedo={studio.canRedo} orientation={orientation} onUndo={studio.undo} onRedo={studio.redo} onLayout={() => void onLayout()} />
           )}
@@ -676,6 +688,7 @@ function Studio({
                 maxZoom={2}
                 proOptions={{ hideAttribution: true }}
               >
+                {touchMode ? <ZoomVar target={wrapper} /> : null}
                 <Background variant={BackgroundVariant.Dots} gap={18} size={1.2} />
                 <Controls showInteractive={false} aria-label={t('canvas.label')} />
                 {touchMode ? null : (

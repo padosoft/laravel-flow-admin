@@ -26,7 +26,7 @@ function spread(i: number, n: number): string {
 
 function StudioNodeImpl({ id, data, selected }: NodeProps<StudioFlowNode>) {
   const t = useLabels();
-  const { orientation } = useStudioView();
+  const { orientation, connectFrom } = useStudioView();
   const hook = useContext(RenderHookContext);
   hook.current?.(id);
 
@@ -46,6 +46,11 @@ function StudioNodeImpl({ id, data, selected }: NodeProps<StudioFlowNode>) {
   if (invalid) classes.push('fs-node--invalid');
   if (selected) classes.push('fs-node--selected');
   if (data.status) classes.push(`fs-node--status-${data.status}`);
+  // Two-tap connect: light up the blocks that can take the wire, dim the origin.
+  if (connectFrom) {
+    if (connectFrom.nodeId === id) classes.push('fs-node--connect-source');
+    else if (connectFrom.type === 'source' ? inputs.length > 0 : outputs.length > 0) classes.push('fs-node--connect-target');
+  }
 
   return (
     <div
