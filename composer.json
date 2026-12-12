@@ -70,6 +70,5 @@
         "sort-packages": true
     },
     "minimum-stability": "stable",
-    "prefer-stable": true,
-    "abandoned": "padosoft/laravel-flow-studio"
+    "prefer-stable": true
 }
