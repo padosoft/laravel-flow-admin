@@ -37,12 +37,6 @@ final class PackageMetadataTest extends TestCase
     #[Test]
     public function no_path_repository_ships_in_the_release(): void
     {
-        if (array_key_exists('repositories', $this->composer())) {
-            // The path repository to ../laravel-flow stays until core 3.0.0 is tagged
-            // (orchestrator step); then it is removed and this test must pass.
-            $this->markTestIncomplete('composer.json still points at the core path repository: remove it once padosoft/laravel-flow 3.0.0 is tagged.');
-        }
-
         $this->assertArrayNotHasKey('repositories', $this->composer());
     }
 

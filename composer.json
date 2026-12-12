@@ -37,18 +37,6 @@
         "phpstan/phpstan": "^2.0",
         "phpunit/phpunit": "^12.0"
     },
-    "repositories": [
-        {
-            "type": "path",
-            "url": "../laravel-flow",
-            "options": {
-                "symlink": true,
-                "versions": {
-                    "padosoft/laravel-flow": "3.0.0"
-                }
-            }
-        }
-    ],
     "autoload": {
         "psr-4": {
             "Padosoft\\LaravelFlowStudio\\": "src/"
