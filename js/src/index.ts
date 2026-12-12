@@ -2,11 +2,12 @@ import '@xyflow/react/dist/style.css';
 import './theme/theme.css';
 import './theme/studio.css';
 import type { JSX } from 'react';
-import type { ConditionField, ConditionGroup, FieldRenderer, GraphV2, NodeTypeSchema, RunView } from './types';
+import type { FieldRenderer, GraphV2, NodeTypeSchema, RunView } from './types';
 import type { StudioLabels } from './labels/defaultLabels';
 
 export { defaultLabels } from './labels/defaultLabels';
 export { autoLayout } from './layout/autoLayout';
+export { ConditionBuilder } from './conditions/ConditionBuilder';
 
 const notImplemented = (): never => {
   throw new Error('not implemented');
@@ -22,17 +23,6 @@ export function FlowStudio(_props: {
   orientation?: 'LR' | 'TB';
   labels?: Partial<StudioLabels>;
   onSelectNode?: (id: string | null) => void;
-}): JSX.Element {
-  return notImplemented();
-}
-
-export function ConditionBuilder(_p: {
-  fields: ConditionField[];
-  value: ConditionGroup;
-  onChange(v: ConditionGroup): void;
-  renderers?: Record<string, FieldRenderer>;
-  readOnly?: boolean;
-  labels?: Partial<StudioLabels>;
 }): JSX.Element {
   return notImplemented();
 }

@@ -127,4 +127,18 @@ describe('SchemaForm', () => {
     await userEvent.type(input, 'new');
     expect(onChange).toHaveBeenLastCalledWith({ token: 'new' });
   });
+
+  it('the builtin conditions renderer edits a ConditionGroup with the fields from props', async () => {
+    const onChange = vi.fn();
+    renderForm({
+      schema: obj({ where: { type: 'object', title: 'Where' } }),
+      uiSchema: { where: { renderer: 'conditions', props: { fields: [{ key: 'giorni', label: 'Giorni', type: 'number' }] } } },
+      value: { where: { op: 'and', items: [] } },
+      onChange,
+    });
+    expect(screen.getByRole('group', { name: 'All of these (AND)' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Add condition' }));
+    await userEvent.click(screen.getByRole('option', { name: 'Giorni' }));
+    expect(onChange).toHaveBeenLastCalledWith({ where: { op: 'and', items: [{ field: 'giorni', operator: 'eq', value: null }] } });
+  });
 });

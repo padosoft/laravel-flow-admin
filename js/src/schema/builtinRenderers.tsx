@@ -1,4 +1,5 @@
 import { useState, type ChangeEvent } from 'react';
+import { ConditionsField } from '../conditions/ConditionsField';
 import { useLabels } from '../labels/LabelsContext';
 import type { FieldRenderer, JSONSchema } from '../types';
 import { useField } from './fieldContext';
@@ -153,7 +154,7 @@ const Json: FieldRenderer = ({ value, onChange }) => {
   );
 };
 
-/** Builtin field controls; `conditions` is registered by the conditions module. */
+/** Builtin field controls, overridable by host renderers with the same name. */
 export const builtinRenderers: Record<'text' | 'textarea' | 'number' | 'boolean' | 'select' | 'multiselect' | 'json' | 'conditions', FieldRenderer> = {
   text: Text,
   textarea: Textarea,
@@ -162,5 +163,5 @@ export const builtinRenderers: Record<'text' | 'textarea' | 'number' | 'boolean'
   select: Select,
   multiselect: MultiSelect,
   json: Json,
-  conditions: Json,
+  conditions: ConditionsField,
 };
