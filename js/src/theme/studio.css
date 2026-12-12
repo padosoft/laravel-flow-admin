@@ -27,3 +27,21 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* Schema form */
+.fs-form { border: 0; margin: 0; padding: 0; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.fs-fieldset { border: 1px solid var(--fs-line); border-radius: var(--fs-radius-sm); padding: 10px 12px; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.fs-field { display: flex; flex-direction: column; gap: 4px; }
+.fs-label { font: 600 12.5px/1.3 var(--fs-font); color: var(--fs-ink-2); }
+.fs-required { color: var(--fs-err); }
+.fs-input { font: inherit; font-size: 13px; color: var(--fs-ink); background: var(--fs-surface); border: 1px solid var(--fs-input); border-radius: 8px; padding: 7px 10px; width: 100%; }
+.fs-input:disabled { background: var(--fs-surface-sub); color: var(--fs-muted); }
+.fs-input[aria-invalid='true'] { border-color: var(--fs-err); }
+.fs-textarea { min-height: 96px; resize: vertical; }
+.fs-mono { font-family: var(--fs-font-mono); font-size: 12px; }
+.fs-multiselect { min-height: 84px; }
+.fs-checkbox { width: 16px; height: 16px; accent-color: var(--fs-brand); }
+.fs-hint { margin: 0; font-size: 12px; color: var(--fs-muted); }
+.fs-error { margin: 0; font-size: 12px; color: var(--fs-err); }
+.fs-note { margin: 0; font-size: 12.5px; padding: 8px 10px; border-radius: 8px; background: var(--fs-info-50); color: var(--fs-info); }
+.fs-note--warn { background: var(--fs-warn-50); color: var(--fs-warn); }
