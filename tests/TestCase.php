@@ -6,6 +6,8 @@ namespace Padosoft\LaravelFlowStudio\Tests;
 
 use Orchestra\Testbench\TestCase as Orchestra;
 use Padosoft\LaravelFlow\Contracts\DefinitionRepository;
+use Padosoft\LaravelFlow\Contracts\RunNodeRepository;
+use Padosoft\LaravelFlow\Contracts\RunRepository;
 use Padosoft\LaravelFlow\Graph\GraphSerializer;
 use Padosoft\LaravelFlow\Graph\StoredDefinition;
 use Padosoft\LaravelFlow\LaravelFlowServiceProvider;
@@ -129,5 +131,30 @@ abstract class TestCase extends Orchestra
         $this->assertNotNull($latest);
 
         return $latest;
+    }
+
+    /**
+     * @param  array<string, mixed>|null  $graph  null = no snapshot on flow_runs.graph
+     * @param  array<string, array<string, mixed>>  $nodes  node id => flow_run_nodes attributes
+     */
+    protected function seedRun(string $id, ?array $graph, array $nodes = [], string $definition = 'ferie', ?int $version = 1, string $status = 'failed'): void
+    {
+        $this->app->make(RunRepository::class)->create([
+            'id' => $id,
+            'definition_name' => $definition,
+            'definition_version' => $version,
+            'status' => $status,
+            'dry_run' => false,
+            'input' => ['richiesta_id' => 9],
+            'graph' => $graph,
+            'engine' => 'graph',
+            'duration_ms' => 1900,
+            'started_at' => '2026-01-01 10:00:00',
+            'finished_at' => '2026-01-01 10:00:02',
+        ]);
+
+        foreach ($nodes as $nodeId => $attributes) {
+            $this->app->make(RunNodeRepository::class)->createOrUpdate($id, $nodeId, $attributes + ['node_type' => 'test.action', 'attempts' => 1]);
+        }
     }
 }

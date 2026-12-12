@@ -23,25 +23,23 @@ use Padosoft\LaravelFlowStudio\Support\WriteOnlyConfig;
 final class DefinitionController
 {
     public function __construct(
-        private readonly StudioAuthorizer $authorizer,
         private readonly DefinitionRepository $definitions,
-        private readonly CatalogIndex $catalog,
     ) {}
 
-    public function show(Request $request, string $id): JsonResponse
+    public function show(StudioAuthorizer $authorizer, CatalogIndex $catalog, Request $request, string $id): JsonResponse
     {
-        abort_unless($this->authorizer->viewDefinition($request, $id), 403);
+        abort_unless($authorizer->viewDefinition($request, $id), 403);
 
-        return new JsonResponse(DefinitionPayloadFactory::make($id, $this->definitions->versions($id), $this->catalog->byType($request)));
+        return new JsonResponse(DefinitionPayloadFactory::make($id, $this->definitions->versions($id), $catalog->byType($request)));
     }
 
     /**
      * PUT draft `{graph, baseChecksum}`: optimistic concurrency on the checksum of
      * the latest draft-or-published version.
      */
-    public function saveDraft(Request $request, string $id): JsonResponse
+    public function saveDraft(StudioAuthorizer $authorizer, CatalogIndex $catalog, Request $request, string $id): JsonResponse
     {
-        abort_unless($this->authorizer->saveDraft($request, $id), 403);
+        abort_unless($authorizer->saveDraft($request, $id), 403);
 
         /** @var array{graph: array<string, mixed>, baseChecksum?: string|null} $body */
         $body = Validator::make($request->all(), [
@@ -49,17 +47,17 @@ final class DefinitionController
             'baseChecksum' => ['present', 'nullable', 'string'],
         ])->validate();
 
-        $catalog = $this->catalog->byType($request);
+        $catalogByType = $catalog->byType($request);
         $base = $body['baseChecksum'] ?? null;
 
-        return DefinitionLock::run($id, function () use ($id, $body, $catalog, $base): JsonResponse {
+        return DefinitionLock::run($id, function () use ($id, $body, $catalogByType, $base): JsonResponse {
             $current = $this->currentVersion($id);
 
             if ($current?->checksum !== $base) {
                 return self::conflict($current?->checksum);
             }
 
-            $graph = $current === null ? $body['graph'] : WriteOnlyConfig::merge($body['graph'], $current->graph, $catalog);
+            $graph = $current === null ? $body['graph'] : WriteOnlyConfig::merge($body['graph'], $current->graph, $catalogByType);
             $created = $this->definitions->createDraftIfChanged($id, (new GraphSerializer)->fromArray($graph));
             $saved = $created ?? $this->definitions->latest($id);
 
@@ -74,9 +72,9 @@ final class DefinitionController
     /**
      * POST publish `{version, checksum}`.
      */
-    public function publish(Request $request, string $id): JsonResponse
+    public function publish(StudioAuthorizer $authorizer, Request $request, string $id): JsonResponse
     {
-        abort_unless($this->authorizer->publish($request, $id), 403);
+        abort_unless($authorizer->publish($request, $id), 403);
 
         /** @var array{version: int, checksum: string} $body */
         $body = Validator::make($request->all(), [
@@ -100,9 +98,9 @@ final class DefinitionController
     /**
      * POST dry-run `{input, version?}` (default: the latest draft, else the latest version).
      */
-    public function dryRun(Request $request, string $id, FlowEngineGateway $engine, PayloadRedactor $redactor): JsonResponse
+    public function dryRun(StudioAuthorizer $authorizer, Request $request, string $id, FlowEngineGateway $engine, PayloadRedactor $redactor): JsonResponse
     {
-        abort_unless($this->authorizer->dryRun($request, $id), 403);
+        abort_unless($authorizer->dryRun($request, $id), 403);
 
         /** @var array{input?: array<string, mixed>, version?: int|null} $body */
         $body = Validator::make($request->all(), [
