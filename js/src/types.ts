@@ -80,7 +80,9 @@ export type ConditionOperator =
   | 'after'
   | 'within_days'
   | 'is_true'
-  | 'is_false';
+  | 'is_false'
+  | 'not_between'
+  | 'is_empty';
 
 export interface ConditionLeaf {
   field: string;

@@ -12,5 +12,8 @@ export const FieldContext = createContext<FieldIds | null>(null);
 
 export const useField = (): FieldIds | null => useContext(FieldContext);
 
+/** True inside a read-only SchemaForm: host renderers get it as `props.readOnly`. */
+export const FormReadOnlyContext = createContext(false);
+
 /** Host renderers available to nested controls (e.g. the conditions builder inside a form). */
 export const RenderersContext = createContext<Record<string, FieldRenderer>>({});

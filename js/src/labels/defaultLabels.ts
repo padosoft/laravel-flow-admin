@@ -97,6 +97,8 @@ export const defaultLabels = {
   'conditions.op.within_days': 'within the next',
   'conditions.op.is_true': 'is yes',
   'conditions.op.is_false': 'is no',
+  'conditions.op.not_between': 'is not between',
+  'conditions.op.is_empty': 'is empty',
   'conditions.betweenAnd': 'and',
   'conditions.days': 'days',
 

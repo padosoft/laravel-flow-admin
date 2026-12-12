@@ -108,7 +108,9 @@ final class AutomationsCatalog implements NodeCatalog
 }
 ```
 
-`writeOnly` config fields never leave the server: they are removed from every GET and, on save, an omitted value keeps the stored one.
+`writeOnly` config fields never leave the server: they are removed from every GET (also inside array `items` and `additionalProperties`) and, on save, an omitted, `null` or empty value keeps the stored one.
+
+The catalog is per user. A stored node whose type is not in the current user's catalog is sent with an empty `config` (it may hold secrets the user cannot see) and is kept unchanged on save; a *new* node of such a type is refused with 422.
 
 Optional `RunNodePresenter::present(string $nodeType, array $node): array` receives each node of a run view and may add a `summary` (for example the reason given by an AI decision).
 
@@ -176,7 +178,7 @@ All under `{prefix}` (default `/flow-studio/api`), JSON in and out, named `flow-
 }
 ```
 
-Errors: 403 `{message: "Forbidden."}`, 404 `{message: "Not found."}`, 409 lifecycle conflicts, 422 validation (`errors: [{path, message}]`) or invalid graph (`errors: [{nodeId?, message}]`), 429 dry-run throttle.
+Errors: 403 `{message: "Forbidden."}`, 404 `{message: "Not found."}`, 409 lifecycle conflicts (including a retry of a run that has not finished), 422 validation (`errors: [{path, message}]`) or invalid graph (`errors: [{nodeId?, message}]`), 429 dry-run throttle.
 
 ## Install the npm package
 
@@ -233,6 +235,8 @@ export function AutomationEditor({ id }: { id: string }) {
 | `onSelectNode` | `(id \| null) => void` | selection callback |
 
 Also exported: `ConditionBuilder({fields, value, onChange, renderers?, readOnly?, labels?})`, `RunTimeline({run, onRetry?, onRerunNode?, labels?})` (retry buttons appear only with the callback and `run.can.retry`), `autoLayout(graph, 'LR' | 'TB')`, `defaultLabels` and the types (`GraphV2`, `NodeTypeSchema`, `ConditionGroup`, `ConditionLeaf`, `ConditionField`, `RunView`, `StudioLabels`, …).
+
+In read-only views (`readOnly` or `run`) host renderers receive `props.readOnly: true` and their `onChange` is ignored.
 
 Builtin field controls: `text`, `textarea`, `number`, `boolean`, `select`, `multiselect`, `json`, `conditions` (a `ConditionBuilder` whose fields come from `uiSchema[field].props.fields`). Without a `uiSchema` entry the JSON schema type decides. `writeOnly` fields render as an empty password input and are sent only when typed.
 

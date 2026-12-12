@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Padosoft\LaravelFlowStudio\Http\Controllers;
 
+use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -12,6 +13,7 @@ use Padosoft\LaravelFlow\Contracts\DefinitionRepository;
 use Padosoft\LaravelFlow\Contracts\PayloadRedactor;
 use Padosoft\LaravelFlow\Contracts\RunNodeRepository;
 use Padosoft\LaravelFlow\Contracts\RunRepository;
+use Padosoft\LaravelFlow\Exceptions\FlowExecutionException;
 use Padosoft\LaravelFlow\Graph\GraphSerializer;
 use Padosoft\LaravelFlowStudio\Contracts\RunNodePresenter;
 use Padosoft\LaravelFlowStudio\Contracts\StudioAuthorizer;
@@ -85,7 +87,7 @@ final class RunController
             abort_if($this->runs->find($runId) === null, 404);
         }
 
-        return new JsonResponse(['runId' => $engine->retryRun($runId, $from, ActorResolver::for($authorizer, $request))], 202);
+        return self::started(fn (): string => $engine->retryRun($runId, $from, ActorResolver::for($authorizer, $request)));
     }
 
     /**
@@ -97,7 +99,7 @@ final class RunController
 
         $this->assertNodeInRun($runId, $nodeId, 'nodeId');
 
-        return new JsonResponse(['runId' => $engine->rerunNode($runId, $nodeId, ActorResolver::for($authorizer, $request))], 202);
+        return self::started(fn (): string => $engine->rerunNode($runId, $nodeId, ActorResolver::for($authorizer, $request)));
     }
 
     private function assertNodeInRun(string $runId, string $nodeId, string $field): void
@@ -133,5 +135,20 @@ final class RunController
         }
 
         return ['schema_version' => GraphSerializer::SCHEMA_VERSION, 'kind' => GraphSerializer::KIND, 'metadata' => [], 'nodes' => [], 'connections' => []];
+    }
+
+    /**
+     * 202 `{runId}`; a run the core refuses to retry (still running, unpinned,
+     * persistence off) is a lifecycle conflict, not a server error.
+     *
+     * @param  Closure(): string  $start
+     */
+    private static function started(Closure $start): JsonResponse
+    {
+        try {
+            return new JsonResponse(['runId' => $start()], 202);
+        } catch (FlowExecutionException $e) {
+            return new JsonResponse(['message' => $e->getMessage()], 409);
+        }
     }
 }

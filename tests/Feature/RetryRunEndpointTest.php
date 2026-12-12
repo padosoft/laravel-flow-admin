@@ -7,6 +7,7 @@ namespace Padosoft\LaravelFlowStudio\Tests\Feature;
 use Illuminate\Foundation\Auth\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
+use Padosoft\LaravelFlow\Exceptions\FlowExecutionException;
 use Padosoft\LaravelFlowStudio\Contracts\StudioAuthorizer;
 use Padosoft\LaravelFlowStudio\Tests\TestCase;
 use PHPUnit\Framework\Attributes\Test;
@@ -32,6 +33,19 @@ final class RetryRunEndpointTest extends TestCase
             ->assertExactJson(['runId' => 'r2']);
 
         $this->assertSame([['retryRun', 'r1', 'a', ['type' => 'user', 'id' => '7']]], $engine->calls);
+    }
+
+    #[Test]
+    public function a_run_the_core_cannot_retry_yet_is_a_409_with_the_core_message(): void
+    {
+        $engine = $this->fakeEngine();
+        $engine->retryThrows = new FlowExecutionException('Only a finished run can be retried.');
+        $this->allowAll();
+
+        $this->postJson(route('flow-studio.runs.retry', 'r1'), [])
+            ->assertStatus(409)
+            ->assertExactJson(['message' => 'Only a finished run can be retried.']);
+        $this->postJson(route('flow-studio.runs.nodes.rerun', ['r1', 'a']), [])->assertStatus(409);
     }
 
     #[Test]

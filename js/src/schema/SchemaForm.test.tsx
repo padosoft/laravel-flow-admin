@@ -128,6 +128,25 @@ describe('SchemaForm', () => {
     expect(onChange).toHaveBeenLastCalledWith({ token: 'new' });
   });
 
+  it('emptying a typed secret drops the key instead of sending an empty string', async () => {
+    const onChange = vi.fn();
+    render(<Controlled schema={obj({ token: { type: 'string', title: 'Token', writeOnly: true } })} initial={{}} onChange={onChange} />);
+    const input = screen.getByLabelText('Token');
+    await userEvent.type(input, 'ab');
+    await userEvent.clear(input);
+    expect(onChange.mock.lastCall![0]).not.toHaveProperty('token');
+  });
+
+  it('host renderers learn about read-only through props.readOnly', () => {
+    const seen = vi.fn();
+    const Probe: FieldRenderer = ({ props }) => {
+      seen(props?.readOnly);
+      return <span>probe</span>;
+    };
+    renderForm({ schema: obj({ p: { type: 'string', title: 'P' } }), uiSchema: { p: { renderer: 'probe', props: { multiple: true } } }, renderers: { probe: Probe }, readOnly: true });
+    expect(seen).toHaveBeenLastCalledWith(true);
+  });
+
   it('the builtin conditions renderer edits a ConditionGroup with the fields from props', async () => {
     const onChange = vi.fn();
     renderForm({

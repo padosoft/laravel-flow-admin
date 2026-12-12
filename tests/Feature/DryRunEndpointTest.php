@@ -38,6 +38,19 @@ final class DryRunEndpointTest extends TestCase
     }
 
     #[Test]
+    public function without_a_version_it_runs_the_current_version_even_after_a_publish(): void
+    {
+        $this->allowAll();
+        $engine = $this->fakeEngine();
+        // drafts v1..v3, v3 published: v1 and v2 stay `draft` in the core.
+        $this->seedDefinition('ferie', published: 3);
+
+        $this->postJson(route('flow-studio.definitions.dry-run', 'ferie'), ['input' => []])->assertOk();
+
+        $this->assertSame(3, $engine->calls[0][2]);
+    }
+
+    #[Test]
     public function it_dry_runs_an_explicit_version(): void
     {
         $this->allowAll();

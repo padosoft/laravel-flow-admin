@@ -17,6 +17,7 @@ export function defaultValueFor(op: ConditionOperator, _field: ConditionField): 
     case 'not_in':
       return [];
     case 'between':
+    case 'not_between':
       return [null, null];
     case 'within_days':
       return 7;

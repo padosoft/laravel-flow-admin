@@ -288,7 +288,14 @@ function Studio({ catalog, value, onChange, renderers = {}, readOnly = false, or
     [add, flow],
   );
 
-  const onConfig = useCallback((id: string, config: Record<string, unknown>) => studio.emit(updateConfig(studio.latest.current, id, config), `config:${id}`), [studio]);
+  const onConfig = useCallback(
+    (id: string, config: Record<string, unknown>) => {
+      // Host controls are not covered by <fieldset disabled>: read-only never emits.
+      if (readOnly) return;
+      studio.emit(updateConfig(studio.latest.current, id, config), `config:${id}`);
+    },
+    [studio, readOnly],
+  );
 
   const onLayout = useCallback(async () => {
     const laid = await layoutGraph(studio.latest.current, orientation, catalogMap);

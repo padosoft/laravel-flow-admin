@@ -48,6 +48,13 @@ describe('RunTimeline', () => {
     expect(screen.getByRole('button', { name: 'Retry all' })).toBeInTheDocument();
   });
 
+  it('retry all is offered only once the run has finished', () => {
+    const { rerender } = render(<RunTimeline run={failedRun({ status: 'running' })} onRetry={vi.fn()} />);
+    expect(screen.queryByRole('button', { name: 'Retry all' })).toBeNull();
+    rerender(<RunTimeline run={failedRun({ status: 'partially_succeeded' })} onRetry={vi.fn()} />);
+    expect(screen.getByRole('button', { name: 'Retry all' })).toBeInTheDocument();
+  });
+
   it('retry all and retry from the failed node', async () => {
     const onRetry = vi.fn();
     render(<RunTimeline run={failedRun()} onRetry={onRetry} />);

@@ -19,6 +19,7 @@ First release of the rewrite. `padosoft/laravel-flow-admin` 2.x is replaced: see
   - `writeOnly` config fields never returned and preserved when omitted on save.
   - Run views with executed path, redacted and truncated node input/output previews, retry permissions.
   - Dry run throttled (`dry_run_throttle`).
+  - Nodes whose type is outside the user's catalog: config withheld on read, kept on save, refused when new.
 - **npm package `@padosoft/flow-studio`** (React 19, TypeScript, GitHub Packages):
   - `FlowStudio`: palette with search and drag-and-drop, canvas (`@xyflow/react`) with typed port wiring and refusal messages, JSON-schema inspector with builtin and host renderers, minimap, undo/redo, keyboard shortcuts, read-only mode, run overlay, LR/TB orientation.
   - `ConditionBuilder`: nested AND/OR groups (max depth 3), operators by field type, keyboard field search.

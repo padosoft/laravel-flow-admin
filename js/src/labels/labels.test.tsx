@@ -62,7 +62,7 @@ describe('labels', () => {
   });
 
   it('every operator and node status has a label', () => {
-    const ops: ConditionOperator[] = ['eq', 'neq', 'in', 'not_in', 'gt', 'gte', 'lt', 'lte', 'between', 'contains', 'starts_with', 'before', 'after', 'within_days', 'is_true', 'is_false'];
+    const ops: ConditionOperator[] = ['eq', 'neq', 'in', 'not_in', 'gt', 'gte', 'lt', 'lte', 'between', 'contains', 'starts_with', 'before', 'after', 'within_days', 'is_true', 'is_false', 'not_between', 'is_empty'];
     const statuses: NodeStatus[] = ['pending', 'running', 'succeeded', 'failed', 'skipped', 'timed_out', 'waiting'];
     for (const op of ops) expect(defaultLabels).toHaveProperty([`conditions.op.${op}`]);
     for (const s of statuses) expect(defaultLabels).toHaveProperty([`run.status.${s}`]);

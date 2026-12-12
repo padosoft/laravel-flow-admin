@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Padosoft\LaravelFlowStudio\Http\Controllers;
 
+use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -13,7 +14,9 @@ use Padosoft\LaravelFlow\Graph\Exceptions\DefinitionNotFoundException;
 use Padosoft\LaravelFlow\Graph\GraphSerializer;
 use Padosoft\LaravelFlow\Graph\StoredDefinition;
 use Padosoft\LaravelFlowStudio\Contracts\StudioAuthorizer;
+use Padosoft\LaravelFlowStudio\Schema\NodeTypeSchema;
 use Padosoft\LaravelFlowStudio\Support\CatalogIndex;
+use Padosoft\LaravelFlowStudio\Support\ConcurrentSaveException;
 use Padosoft\LaravelFlowStudio\Support\DefinitionLock;
 use Padosoft\LaravelFlowStudio\Support\DefinitionPayloadFactory;
 use Padosoft\LaravelFlowStudio\Support\FlowEngineGateway;
@@ -50,23 +53,82 @@ final class DefinitionController
         $catalogByType = $catalog->byType($request);
         $base = $body['baseChecksum'] ?? null;
 
-        return DefinitionLock::run($id, function () use ($id, $body, $catalogByType, $base): JsonResponse {
-            $current = $this->currentVersion($id);
+        try {
+            return DefinitionLock::run($id, function () use ($id, $body, $catalogByType, $base): JsonResponse {
+                $current = $this->currentVersion($id);
 
-            if ($current?->checksum !== $base) {
-                return self::conflict($current?->checksum);
+                if ($current?->checksum !== $base) {
+                    return self::conflict($current?->checksum);
+                }
+
+                $refused = self::nodesOutsideCatalog($body['graph'], $current === null ? [] : $current->graph, $catalogByType);
+
+                if ($refused !== []) {
+                    return new JsonResponse(['message' => 'The graph is invalid.', 'errors' => $refused], 422);
+                }
+
+                $graph = $current === null ? $body['graph'] : WriteOnlyConfig::merge($body['graph'], $current->graph, $catalogByType);
+                // The row lock cannot cover a name with no rows yet: if another save
+                // slipped in, the core numbers ours past it, and we roll back.
+                $expected = ($this->definitions->latest($id)->version ?? 0) + 1;
+                $created = $this->definitions->createDraftIfChanged($id, (new GraphSerializer)->fromArray($graph));
+
+                if ($created !== null && $created->version !== $expected) {
+                    throw new ConcurrentSaveException;
+                }
+
+                $saved = $created ?? $this->definitions->latest($id);
+
+                if ($saved === null) {
+                    throw new DefinitionNotFoundException($id, 0);
+                }
+
+                return new JsonResponse(['checksum' => $saved->checksum, 'version' => $saved->version, 'changed' => $created !== null]);
+            });
+        } catch (ConcurrentSaveException) {
+            return self::conflict($this->currentVersion($id)?->checksum);
+        } catch (QueryException $e) {
+            // Two first saves can also meet as a deadlock / serialization failure.
+            if (in_array((string) $e->getCode(), ['40001', '40P01'], true)) {
+                return self::conflict($this->currentVersion($id)?->checksum);
             }
 
-            $graph = $current === null ? $body['graph'] : WriteOnlyConfig::merge($body['graph'], $current->graph, $catalogByType);
-            $created = $this->definitions->createDraftIfChanged($id, (new GraphSerializer)->fromArray($graph));
-            $saved = $created ?? $this->definitions->latest($id);
+            throw $e;
+        }
+    }
 
-            if ($saved === null) {
-                throw new DefinitionNotFoundException($id, 0);
+    /**
+     * Nodes the user could not have placed: a type missing from their catalog,
+     * unless the same node (id and type) is already stored.
+     *
+     * @param  array<string, mixed>  $incoming
+     * @param  array<string, mixed>  $stored
+     * @param  array<string, NodeTypeSchema>  $catalogByType
+     * @return list<array{nodeId: string, message: string}>
+     */
+    private static function nodesOutsideCatalog(array $incoming, array $stored, array $catalogByType): array
+    {
+        $storedTypes = [];
+
+        foreach (is_array($stored['nodes'] ?? null) ? $stored['nodes'] : [] as $node) {
+            if (is_array($node) && is_string($node['id'] ?? null)) {
+                $storedTypes[$node['id']] = $node['type'] ?? null;
+            }
+        }
+
+        $refused = [];
+
+        foreach (is_array($incoming['nodes'] ?? null) ? $incoming['nodes'] : [] as $node) {
+            if (! is_array($node) || ! is_string($node['id'] ?? null) || ! is_string($node['type'] ?? null)) {
+                continue;
             }
 
-            return new JsonResponse(['checksum' => $saved->checksum, 'version' => $saved->version, 'changed' => $created !== null]);
-        });
+            if (! isset($catalogByType[$node['type']]) && ($storedTypes[$node['id']] ?? null) !== $node['type']) {
+                $refused[] = ['nodeId' => $node['id'], 'message' => "Node type [{$node['type']}] is not available."];
+            }
+        }
+
+        return $refused;
     }
 
     /**
@@ -96,7 +158,7 @@ final class DefinitionController
     }
 
     /**
-     * POST dry-run `{input, version?}` (default: the latest draft, else the latest version).
+     * POST dry-run `{input, version?}` (default: the current version, as GET shows it).
      */
     public function dryRun(StudioAuthorizer $authorizer, Request $request, string $id, FlowEngineGateway $engine, PayloadRedactor $redactor): JsonResponse
     {
@@ -108,9 +170,10 @@ final class DefinitionController
             'version' => ['sometimes', 'nullable', 'integer', 'min:1'],
         ])->validate();
 
+        // Default: the version the editor shows (GET), never an older draft left behind by a publish.
         $version = isset($body['version'])
             ? $this->definitions->find($id, (int) $body['version'])->version
-            : ($this->definitions->latest($id, StoredDefinition::STATUS_DRAFT) ?? $this->definitions->latest($id))?->version;
+            : $this->currentVersion($id)?->version;
 
         if ($version === null) {
             throw new DefinitionNotFoundException($id, 0);
@@ -121,17 +184,20 @@ final class DefinitionController
         return new JsonResponse(['result' => GraphRunResultSerializer::toArray($result, $redactor)]);
     }
 
+    /**
+     * Highest version that is not archived (same rule as the GET payload), read
+     * with two indexed queries instead of loading every version's graph.
+     */
     private function currentVersion(string $id): ?StoredDefinition
     {
-        $current = null;
+        $draft = $this->definitions->latest($id, StoredDefinition::STATUS_DRAFT);
+        $published = $this->definitions->latest($id, StoredDefinition::STATUS_PUBLISHED);
 
-        foreach ($this->definitions->versions($id) as $stored) {
-            if ($stored->status !== StoredDefinition::STATUS_ARCHIVED) {
-                $current = $stored;
-            }
+        if ($draft === null || $published === null) {
+            return $draft ?? $published;
         }
 
-        return $current;
+        return $draft->version > $published->version ? $draft : $published;
     }
 
     private static function conflict(?string $currentChecksum): JsonResponse

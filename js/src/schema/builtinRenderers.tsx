@@ -47,7 +47,8 @@ function Secret({ onChange }: Parameters<FieldRenderer>[0]) {
       value={typed}
       onChange={(e) => {
         setTyped(e.target.value);
-        onChange(e.target.value);
+        // Emptied again: drop the key, so the server keeps the stored secret.
+        onChange(e.target.value === '' ? undefined : e.target.value);
       }}
     />
   );

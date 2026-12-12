@@ -6,6 +6,9 @@ namespace Padosoft\LaravelFlowStudio\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
+use Padosoft\LaravelFlow\Contracts\DefinitionRepository;
+use Padosoft\LaravelFlow\Graph\GraphSerializer;
+use Padosoft\LaravelFlowStudio\Tests\Support\RacingDefinitionRepository;
 use Padosoft\LaravelFlowStudio\Tests\Support\Schemas;
 use Padosoft\LaravelFlowStudio\Tests\TestCase;
 use PHPUnit\Framework\Attributes\Test;
@@ -14,6 +17,14 @@ use Symfony\Component\HttpFoundation\Response;
 final class SaveDraftEndpointTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // The palette of the user saving: both test node types.
+        $this->bindCatalog([Schemas::make(type: 'test.trigger'), Schemas::make(type: 'test.action')]);
+    }
 
     /**
      * @param  array<string, mixed>  $graph
@@ -83,6 +94,44 @@ final class SaveDraftEndpointTest extends TestCase
         $this->putDraft('ferie', $this->validGraph(label: 'tab B'), $base)->assertStatus(409);
 
         $this->assertSame('tab A', $this->latestStored('ferie')->graph['metadata']['label']);
+    }
+
+    #[Test]
+    public function two_first_saves_of_a_new_definition_cannot_both_win(): void
+    {
+        $this->allowAll();
+        $inner = $this->app->make(DefinitionRepository::class);
+        $this->app->instance(DefinitionRepository::class, new RacingDefinitionRepository($inner, (new GraphSerializer)->fromArray($this->validGraph(label: 'other tab'))));
+
+        $this->putDraft('nuova', $this->validGraph(label: 'mine'), null)
+            ->assertStatus(409)
+            ->assertJsonPath('code', 'checksum_superato');
+    }
+
+    #[Test]
+    public function a_new_node_of_a_type_outside_the_users_catalog_is_refused(): void
+    {
+        $this->allowAll();
+        $this->bindCatalog([Schemas::make(type: 'test.trigger')]);
+
+        $this->putDraft('nuova', $this->validGraph(), null)
+            ->assertStatus(422)
+            ->assertJsonPath('errors.0.nodeId', 'a');
+        $this->assertNull($this->definitions()->latest('nuova'));
+    }
+
+    #[Test]
+    public function a_stored_node_of_a_type_outside_the_users_catalog_is_kept(): void
+    {
+        $this->allowAll();
+        $this->seedDefinition('ferie', draft: 1, graph: $this->validGraph(['token' => 'kept']));
+        $this->bindCatalog([Schemas::make(type: 'test.trigger')]);
+        $graph = $this->getJson(route('flow-studio.definitions.show', 'ferie'))->json('definition.graph');
+        $graph['metadata'] = ['label' => 'moved'];
+
+        $this->putDraft('ferie', $graph, $this->latestStored('ferie')->checksum)->assertOk();
+
+        $this->assertSame(['token' => 'kept'], $this->latestStored('ferie')->graph['nodes'][1]['config']);
     }
 
     #[Test]

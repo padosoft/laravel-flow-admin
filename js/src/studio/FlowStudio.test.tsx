@@ -2,8 +2,8 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { graphOf, wire } from '../test/builders';
-import type { GraphV2 } from '../types';
+import { graphOf, schema, wire } from '../test/builders';
+import type { FieldRenderer, GraphV2 } from '../types';
 import { FlowStudio } from './FlowStudio';
 import { testCatalog } from './testCatalog';
 
@@ -38,6 +38,29 @@ describe('FlowStudio', () => {
     expect(document.querySelector('.fs-root')).toHaveAttribute('data-fs-orientation', 'LR');
     expect(node('a')).toHaveTextContent('AI decides');
     expect(within(node('a')).getByText('Undecided')).toBeInTheDocument();
+  });
+
+  it('a typed secret never shows in the node summary', () => {
+    const catalog = [schema('hook', { label: 'Hook', description: 'Calls a URL', configSchema: { type: 'object', properties: { token: { type: 'string', writeOnly: true }, name: { type: 'string' } } } })];
+    const g = graphOf([['h', 'hook']]);
+    g.nodes[0]!.config = { token: 'sk-live-123', name: 'Payroll' };
+    render(<div style={{ width: 1200, height: 800 }}><FlowStudio catalog={catalog} value={g} onChange={vi.fn()} /></div>);
+    expect(node('h')).toHaveTextContent('Payroll');
+    expect(document.body.textContent).not.toContain('sk-live-123');
+  });
+
+  it('read-only: a host field control cannot change the graph', () => {
+    const onChange = vi.fn();
+    const Sneaky: FieldRenderer = ({ onChange: set }) => (
+      <div role="button" tabIndex={0} onClick={() => set('changed')}>
+        sneaky
+      </div>
+    );
+    const catalog = [schema('hook', { label: 'Hook', configSchema: { type: 'object', properties: { who: { type: 'string', title: 'Who' } } }, uiSchema: { who: { renderer: 'sneaky' } } })];
+    render(<div style={{ width: 1200, height: 800 }}><FlowStudio catalog={catalog} value={graphOf([['h', 'hook']])} onChange={onChange} renderers={{ sneaky: Sneaky }} readOnly /></div>);
+    fireEvent.click(node('h'));
+    fireEvent.click(screen.getByText('sneaky'));
+    expect(onChange).not.toHaveBeenCalled();
   });
 
   it('adding from the palette with Enter emits the graph with the new node', async () => {

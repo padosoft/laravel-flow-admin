@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ConditionField, ConditionGroup } from '../types';
 import { addGroup, addLeaf, defaultValueFor, depthOf, MAX_DEPTH, removeAt, updateAt } from './model';
-import { operatorsByType, operatorsFor } from './operators';
+import { operatorsByType, operatorsFor, shapeOf } from './operators';
 
 const causale: ConditionField = { key: 'causale', label: 'Causale', type: 'causale', renderer: 'causale' };
 const giorni: ConditionField = { key: 'giorni', label: 'Giorni', type: 'number', unit: 'gg' };
@@ -61,10 +61,18 @@ describe('conditions model', () => {
   it('operators by type, restricted by field.operators', () => {
     expect(operatorsByType.causale).toEqual(['in', 'not_in']);
     expect(operatorsByType.enum).toEqual(['eq', 'neq', 'in']);
-    expect(operatorsByType.number).toEqual(['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'between']);
-    expect(operatorsByType.date).toEqual(['before', 'after', 'between', 'within_days']);
+    expect(operatorsByType.number).toEqual(['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'between', 'not_between']);
+    expect(operatorsByType.date).toEqual(['before', 'after', 'between', 'not_between', 'within_days']);
     expect(operatorsByType.bool).toEqual(['is_true', 'is_false']);
-    expect(operatorsByType.text).toEqual(['contains', 'starts_with', 'eq']);
+    expect(operatorsByType.text).toEqual(['contains', 'starts_with', 'eq', 'is_empty']);
     expect(operatorsFor({ ...giorni, operators: ['gt', 'lt', 'contains'] })).toEqual(['gt', 'lt']);
+  });
+
+  it('knows the core 3 operators not_between (pair) and is_empty (no value)', () => {
+    expect(operatorsByType.number).toContain('not_between');
+    expect(operatorsByType.date).toContain('not_between');
+    expect(operatorsByType.text).toContain('is_empty');
+    expect(shapeOf('not_between')).toBe('pair');
+    expect(shapeOf('is_empty')).toBe('none');
   });
 });

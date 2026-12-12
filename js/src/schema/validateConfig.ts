@@ -12,10 +12,20 @@ export interface ConfigError {
   message: string;
 }
 
+/** Same schema without `required` entries for writeOnly properties: the server withholds their values. */
+function withoutWriteOnlyRequired(schema: JSONSchema): JSONSchema {
+  const properties = schema.properties;
+  if (!properties) return schema;
+  const nested = Object.fromEntries(Object.entries(properties).map(([k, p]) => [k, withoutWriteOnlyRequired(p)]));
+  const required = schema.required?.filter((k) => properties[k]?.writeOnly !== true);
+
+  return { ...schema, properties: nested, ...(required ? { required } : {}) };
+}
+
 function validatorFor(schema: JSONSchema): ValidateFunction | null {
   if (!compiled.has(schema)) {
     try {
-      compiled.set(schema, ajv.compile(schema));
+      compiled.set(schema, ajv.compile(withoutWriteOnlyRequired(schema)));
     } catch {
       // An uncompilable schema never blocks editing: it simply validates nothing.
       compiled.set(schema, null);
@@ -37,7 +47,10 @@ function pointerOf(e: ErrorObject): string {
 export function validateConfigDetailed(schema: JSONSchema, value: unknown): ConfigError[] {
   const validate = validatorFor(schema);
 
-  if (!validate || validate(value)) return [];
+  // PHP encodes an empty map as `[]`: for an object schema that is an empty config.
+  const subject = Array.isArray(value) && value.length === 0 && schema.type === 'object' ? {} : value;
+
+  if (!validate || validate(subject)) return [];
 
   return (validate.errors ?? []).map((e) => ({ pointer: pointerOf(e), keyword: e.keyword, params: { ...e.params }, message: e.message ?? e.keyword }));
 }

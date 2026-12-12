@@ -16,6 +16,8 @@ final class FakeEngineGateway implements FlowEngineGateway
 
     public ?GraphRunResult $dryRunResult = null;
 
+    public ?\Throwable $retryThrows = null;
+
     public function dryRunDefinition(string $definitionName, ?int $version, array $input): GraphRunResult
     {
         $this->calls[] = ['dryRunDefinition', $definitionName, $version, $input];
@@ -27,12 +29,20 @@ final class FakeEngineGateway implements FlowEngineGateway
     {
         $this->calls[] = ['retryRun', $runId, $fromNodeId, $actor];
 
+        if ($this->retryThrows !== null) {
+            throw $this->retryThrows;
+        }
+
         return 'r2';
     }
 
     public function rerunNode(string $runId, string $nodeId, array $actor): string
     {
         $this->calls[] = ['rerunNode', $runId, $nodeId, $actor];
+
+        if ($this->retryThrows !== null) {
+            throw $this->retryThrows;
+        }
 
         return 'r3';
     }

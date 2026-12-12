@@ -10,7 +10,12 @@ use Padosoft\LaravelFlowStudio\Schema\NodeTypeSchema;
  * Keeps secrets (`"writeOnly": true` in a node type's configSchema) away from
  * the browser: {@see self::redact()} strips them on every read, and
  * {@see self::merge()} puts the stored values back when the client sends the
- * key absent or null on save.
+ * key absent, null or empty on save.
+ *
+ * The walk follows `properties`, `items` (each element) and
+ * `additionalProperties`. Nodes whose type is not in the request's catalog
+ * (filtered per user, or removed) cannot be described, so their whole config
+ * is withheld on read and kept as stored on save.
  */
 final class WriteOnlyConfig
 {
@@ -26,13 +31,14 @@ final class WriteOnlyConfig
         }
 
         foreach ($graph['nodes'] as $i => $node) {
-            $schema = self::schemaFor($node, $catalogByType);
-
-            if ($schema === null || ! is_array($node['config'] ?? null)) {
+            if (! is_array($node) || ! array_key_exists('config', $node)) {
                 continue;
             }
 
-            $graph['nodes'][$i]['config'] = self::strip($node['config'], $schema);
+            $schema = self::schemaFor($node, $catalogByType);
+            $graph['nodes'][$i]['config'] = $schema === null || ! is_array($node['config'])
+                ? []
+                : self::strip($node['config'], $schema);
         }
 
         return $graph;
@@ -59,16 +65,22 @@ final class WriteOnlyConfig
         }
 
         foreach ($incoming['nodes'] as $i => $node) {
-            $schema = self::schemaFor($node, $catalogByType);
-
-            if ($schema === null || ! is_array($node) || ! is_string($node['id'] ?? null)) {
+            if (! is_array($node) || ! is_string($node['id'] ?? null) || ! is_string($node['type'] ?? null)) {
                 continue;
             }
 
             $previous = $storedById[$node['id']] ?? null;
 
-            // Only a node of the same type may inherit a stored secret.
+            // Only a node of the same type may inherit stored values.
             if (! is_array($previous) || ($previous['type'] ?? null) !== $node['type'] || ! is_array($previous['config'] ?? null)) {
+                continue;
+            }
+
+            $schema = self::schemaFor($node, $catalogByType);
+
+            if ($schema === null) {
+                $incoming['nodes'][$i]['config'] = $previous['config'];
+
                 continue;
             }
 
@@ -93,68 +105,81 @@ final class WriteOnlyConfig
     }
 
     /**
-     * @param  array<mixed>  $config
-     * @param  array<string, mixed>  $schema
+     * @param  array<mixed>  $value
+     * @param  array<mixed>  $schema
      * @return array<mixed>
      */
-    private static function strip(array $config, array $schema): array
+    private static function strip(array $value, array $schema): array
     {
-        foreach (self::properties($schema) as $key => $property) {
-            if (! array_key_exists($key, $config)) {
+        foreach ($value as $key => $child) {
+            $childSchema = self::childSchema($schema, $key, array_is_list($value));
+
+            if ($childSchema === null) {
                 continue;
             }
 
-            if (($property['writeOnly'] ?? false) === true) {
-                unset($config[$key]);
-            } elseif (is_array($config[$key]) && self::properties($property) !== []) {
-                $config[$key] = self::strip($config[$key], $property);
+            if (($childSchema['writeOnly'] ?? false) === true) {
+                unset($value[$key]);
+            } elseif (is_array($child)) {
+                $value[$key] = self::strip($child, $childSchema);
             }
         }
 
-        return $config;
+        return $value;
     }
 
     /**
-     * @param  array<mixed>  $config
+     * @param  array<mixed>  $value
      * @param  array<mixed>  $stored
-     * @param  array<string, mixed>  $schema
+     * @param  array<mixed>  $schema
      * @return array<mixed>
      */
-    private static function restore(array $config, array $stored, array $schema): array
+    private static function restore(array $value, array $stored, array $schema): array
     {
-        foreach (self::properties($schema) as $key => $property) {
-            if (($property['writeOnly'] ?? false) === true) {
-                if (($config[$key] ?? null) === null && array_key_exists($key, $stored)) {
-                    $config[$key] = $stored[$key];
+        $isList = array_is_list($value) && isset($schema['items']);
+        $keys = $isList ? array_keys($value) : array_unique([...array_keys($value), ...array_keys($stored)]);
+
+        foreach ($keys as $key) {
+            $childSchema = self::childSchema($schema, $key, $isList);
+
+            if ($childSchema === null) {
+                continue;
+            }
+
+            if (($childSchema['writeOnly'] ?? false) === true) {
+                $sent = $value[$key] ?? null;
+
+                if (($sent === null || $sent === '') && array_key_exists($key, $stored)) {
+                    $value[$key] = $stored[$key];
                 }
-            } elseif (is_array($config[$key] ?? null) && is_array($stored[$key] ?? null) && self::properties($property) !== []) {
-                $config[$key] = self::restore($config[$key], $stored[$key], $property);
+            } elseif (is_array($value[$key] ?? null) && is_array($stored[$key] ?? null)) {
+                $value[$key] = self::restore($value[$key], $stored[$key], $childSchema);
             }
         }
 
-        return $config;
+        return $value;
     }
 
     /**
+     * Schema that applies to `$key` inside a value described by `$schema`.
+     *
      * @param  array<mixed>  $schema
-     * @return array<string, array<string, mixed>>
+     * @return array<mixed>|null
      */
-    private static function properties(array $schema): array
+    private static function childSchema(array $schema, int|string $key, bool $isList): ?array
     {
-        $properties = $schema['properties'] ?? [];
-
-        if (! is_array($properties)) {
-            return [];
+        if ($isList && is_array($schema['items'] ?? null)) {
+            return $schema['items'];
         }
 
-        $out = [];
+        $properties = $schema['properties'] ?? null;
 
-        foreach ($properties as $key => $property) {
-            if (is_string($key) && is_array($property)) {
-                $out[$key] = $property;
-            }
+        if (is_array($properties) && array_key_exists($key, $properties)) {
+            return is_array($properties[$key]) ? $properties[$key] : null;
         }
 
-        return $out;
+        $additional = $schema['additionalProperties'] ?? null;
+
+        return is_array($additional) ? $additional : null;
     }
 }

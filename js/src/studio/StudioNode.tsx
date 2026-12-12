@@ -1,13 +1,17 @@
 import { Handle, Position, type NodeProps } from '@xyflow/react';
 import { memo, useContext } from 'react';
 import type { StudioFlowNode } from '../graph/flowAdapter';
+import type { JSONSchema } from '../types';
 import { useLabels } from '../labels/LabelsContext';
 import { validateConfig } from '../schema/validateConfig';
 import { RenderHookContext, useStudioView } from './context';
 
-/** First two short string settings of the node, else the type's description. */
-function summaryOf(description: string, config: Record<string, unknown>): string {
-  const own = Object.values(config)
+/** First two short string settings of the node (never a writeOnly one), else the type's description. */
+function summaryOf(description: string, config: Record<string, unknown>, configSchema: JSONSchema | undefined): string {
+  const secret = (key: string) => configSchema?.properties?.[key]?.writeOnly === true;
+  const own = Object.entries(config)
+    .filter(([key]) => configSchema !== undefined && !secret(key))
+    .map(([, v]) => v)
     .filter((v): v is string => typeof v === 'string' && v.length > 0 && v.length <= 60)
     .slice(0, 2)
     .join(' · ');
@@ -59,7 +63,7 @@ function StudioNodeImpl({ id, data, selected }: NodeProps<StudioFlowNode>) {
         {schema ? t(`node.category.${category}`) : t('node.unknown')}
       </div>
       <div className="fs-node__title">{schema ? schema.label : node.type}</div>
-      {schema ? <div className="fs-node__summary">{summaryOf(schema.description, node.config)}</div> : null}
+      {schema ? <div className="fs-node__summary">{summaryOf(schema.description, node.config, schema.configSchema)}</div> : null}
       {outputs.map((p, i) => (
         <Handle key={p.id} id={p.id} type="source" position={outPos} className={`fs-handle fs-handle--out fs-handle--port-${p.id}`} style={{ [along]: spread(i, outputs.length) }} aria-label={p.label}>
           {outputs.length > 1 ? <span className="fs-handle__label">{p.label}</span> : null}

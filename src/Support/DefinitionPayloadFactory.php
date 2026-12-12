@@ -45,7 +45,7 @@ final class DefinitionPayloadFactory
                 'version' => $current->version,
                 'status' => $current->status,
                 'checksum' => $current->checksum,
-                'graph' => WriteOnlyConfig::redact($current->graph, $catalogByType),
+                'graph' => GraphJson::forClient(WriteOnlyConfig::redact($current->graph, $catalogByType)),
                 'publishedVersion' => $published?->version,
             ],
             'versions' => array_map(static fn (StoredDefinition $s): array => [

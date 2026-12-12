@@ -38,4 +38,13 @@ describe('validateConfig', () => {
   it('tolerates an empty or non-object schema', () => {
     expect(validateConfig({}, { anything: 1 })).toEqual({});
   });
+
+  it('an empty PHP array config counts as an empty object', () => {
+    expect(validateConfig({ type: 'object' }, [])).toEqual({});
+  });
+
+  it('a required writeOnly field is not reported missing (the server withholds it)', () => {
+    const schema: JSONSchema = { type: 'object', required: ['token', 'url'], properties: { token: { type: 'string', writeOnly: true }, url: { type: 'string' } } };
+    expect(validateConfig(schema, {})).toEqual({ '/url': expect.any(String) });
+  });
 });

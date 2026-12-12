@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Padosoft\LaravelFlowStudio\Tests\Feature;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Padosoft\LaravelFlowStudio\Schema\Port;
 use Padosoft\LaravelFlowStudio\Tests\Support\Schemas;
 use Padosoft\LaravelFlowStudio\Tests\TestCase;
 use PHPUnit\Framework\Attributes\Test;
@@ -72,6 +71,35 @@ final class ShowDefinitionEndpointTest extends TestCase
     }
 
     #[Test]
+    public function empty_config_and_metadata_are_json_objects(): void
+    {
+        $this->allowAll();
+        $this->bindCatalog([Schemas::make(type: 'test.trigger'), Schemas::make(type: 'test.action')]);
+        $graph = $this->validGraph();
+        $graph['metadata'] = [];
+        $this->seedDefinition('vuoto', draft: 1, graph: $graph);
+
+        $content = (string) $this->getJson(route('flow-studio.definitions.show', 'vuoto'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('"metadata":{}', $content);
+        $this->assertStringNotContainsString('"config":[]', $content);
+        $this->assertSame(2, substr_count($content, '"config":{}'));
+    }
+
+    #[Test]
+    public function nodes_whose_type_the_user_cannot_see_have_no_config_at_all(): void
+    {
+        $this->allowAll();
+        $this->bindCatalog([Schemas::make(type: 'test.trigger')]);
+        $this->seedDefinition('nascosto', draft: 1, graph: $this->validGraph(['token' => 's3cr3t']));
+
+        $response = $this->getJson(route('flow-studio.definitions.show', 'nascosto'))->assertOk();
+
+        $this->assertStringNotContainsString('s3cr3t', (string) $response->getContent());
+        $this->assertSame('test.action', $response->json('definition.graph.nodes.1.type'));
+    }
+
+    #[Test]
     public function it_calls_view_definition_with_the_route_id(): void
     {
         $authorizer = $this->allowAll();
@@ -89,15 +117,5 @@ final class ShowDefinitionEndpointTest extends TestCase
         $this->seedDefinition('ferie', draft: 1);
 
         $this->getJson(route('flow-studio.definitions.show', 'ferie'))->assertForbidden();
-    }
-
-    #[Test]
-    public function unknown_catalog_types_are_left_untouched(): void
-    {
-        $this->allowAll();
-        $this->bindCatalog([Schemas::make(type: 'other', inputs: [new Port('in', 'In')])]);
-        $this->seedDefinition('ferie', draft: 1, graph: $this->validGraph(['token' => 'kept']));
-
-        $this->getJson(route('flow-studio.definitions.show', 'ferie'))->assertJsonPath('definition.graph.nodes.1.config.token', 'kept');
     }
 }

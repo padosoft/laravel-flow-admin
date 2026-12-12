@@ -29,6 +29,8 @@ function formatTime(iso: string | null): string | null {
 
 const ran = (n: RunNodeView) => n.status === 'succeeded' || n.status === 'failed' || n.status === 'timed_out';
 
+const UNFINISHED = new Set(['pending', 'queued', 'running', 'paused', 'waiting', 'blocked']);
+
 function Step({ node, onPath, isRoot, canRetry, onRetry, onRerunNode }: { node: RunNodeView; onPath: boolean; isRoot: boolean; canRetry: boolean; onRetry?: (id?: string) => void; onRerunNode?: (id: string) => void }) {
   const t = useLabels();
   const status = !onPath && node.status === 'pending' ? 'not_reached' : node.status;
@@ -88,7 +90,8 @@ function Step({ node, onPath, isRoot, canRetry, onRetry, onRerunNode }: { node: 
 
 function Timeline({ run, onRetry, onRerunNode }: Omit<RunTimelineProps, 'labels'>) {
   const t = useLabels();
-  const canRetry = run.can?.retry === true;
+  // The core retries only finished runs: no retry buttons while it is still going.
+  const canRetry = run.can?.retry === true && !UNFINISHED.has(run.status);
   const byId = new Map(run.nodes.map((n) => [n.id, n]));
   const onPath = run.path.map((id) => byId.get(id)).filter((n): n is RunNodeView => n !== undefined);
   const rest = run.nodes.filter((n) => !run.path.includes(n.id));

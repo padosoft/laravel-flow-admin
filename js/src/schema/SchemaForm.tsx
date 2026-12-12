@@ -1,8 +1,8 @@
-import { useId, type JSX } from 'react';
+import { useContext, useId, type JSX } from 'react';
 import { useLabels } from '../labels/LabelsContext';
 import type { FieldRenderer, JSONSchema, NodeTypeSchema } from '../types';
 import { builtinRenderers } from './builtinRenderers';
-import { FieldContext, RenderersContext } from './fieldContext';
+import { FieldContext, FormReadOnlyContext, RenderersContext } from './fieldContext';
 
 type UiSchema = NodeTypeSchema['uiSchema'];
 
@@ -57,6 +57,7 @@ function Field({ name, schema, required, ui, value, onChange, renderers, errors,
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
   const inferred = ui ? null : inferRenderer(schema);
+  const readOnly = useContext(FormReadOnlyContext);
 
   if (inferred === 'object') {
     const nested = value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
@@ -86,7 +87,7 @@ function Field({ name, schema, required, ui, value, onChange, renderers, errors,
       </label>
       <FieldContext.Provider value={{ id, describedBy, invalid: Boolean(error) }}>
         {Control ? (
-          <Control value={value} onChange={onChange} schema={schema} props={ui?.props} />
+          <Control value={value} onChange={onChange} schema={schema} props={readOnly ? { ...ui?.props, readOnly: true } : ui?.props} />
         ) : (
           <>
             <p className="fs-note fs-note--warn" role="status">
@@ -134,7 +135,11 @@ function Fields({ schema, uiSchema, value, onChange, renderers, errors, base }: 
           required={required.has(name)}
           ui={uiSchema?.[name]}
           value={value[name]}
-          onChange={(v) => onChange({ ...value, [name]: v })}
+          onChange={(v) => {
+            const next = { ...value, [name]: v };
+            if (v === undefined) delete next[name];
+            onChange(next);
+          }}
           renderers={renderers}
           errors={errors}
           pointer={`${base}/${name}`}
@@ -152,9 +157,11 @@ function Fields({ schema, uiSchema, value, onChange, renderers, errors, base }: 
 export function SchemaForm({ schema, uiSchema, value, onChange, renderers, readOnly = false, errors = {} }: SchemaFormProps): JSX.Element {
   return (
     <RenderersContext.Provider value={renderers}>
-      <fieldset className="fs-form" disabled={readOnly}>
-        <Fields schema={schema} uiSchema={uiSchema} value={value} onChange={onChange} renderers={renderers} errors={errors} base="" />
-      </fieldset>
+      <FormReadOnlyContext.Provider value={readOnly}>
+        <fieldset className="fs-form" disabled={readOnly}>
+          <Fields schema={schema} uiSchema={uiSchema} value={value} onChange={readOnly ? () => undefined : onChange} renderers={renderers} errors={errors} base="" />
+        </fieldset>
+      </FormReadOnlyContext.Provider>
     </RenderersContext.Provider>
   );
 }

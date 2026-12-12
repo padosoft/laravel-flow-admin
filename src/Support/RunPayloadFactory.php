@@ -97,7 +97,7 @@ final class RunPayloadFactory
             'nodes' => $nodes,
             'path' => $path['nodeIds'],
             'pathConnections' => $path['connections'],
-            'graph' => $graph,
+            'graph' => GraphJson::forClient($graph),
             'can' => ['retry' => $canRetry],
         ];
     }

@@ -15,10 +15,10 @@ export const operatorsByType: Record<ConditionFieldType, ConditionOperator[]> = 
   mansione: ref,
   tag: ref,
   enum: ['eq', 'neq', 'in'],
-  number: ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'between'],
-  date: ['before', 'after', 'between', 'within_days'],
+  number: ['eq', 'neq', 'gt', 'gte', 'lt', 'lte', 'between', 'not_between'],
+  date: ['before', 'after', 'between', 'not_between', 'within_days'],
   bool: ['is_true', 'is_false'],
-  text: ['contains', 'starts_with', 'eq'],
+  text: ['contains', 'starts_with', 'eq', 'is_empty'],
 };
 
 /** The type's operators, narrowed by `field.operators` when given. */
@@ -32,8 +32,8 @@ export type ValueShape = 'list' | 'pair' | 'none' | 'scalar';
 
 export function shapeOf(op: ConditionOperator): ValueShape {
   if (op === 'in' || op === 'not_in') return 'list';
-  if (op === 'between') return 'pair';
-  if (op === 'is_true' || op === 'is_false') return 'none';
+  if (op === 'between' || op === 'not_between') return 'pair';
+  if (op === 'is_true' || op === 'is_false' || op === 'is_empty') return 'none';
 
   return 'scalar';
 }
