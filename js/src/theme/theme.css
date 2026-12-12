@@ -1,0 +1,135 @@
+/*
+ * @padosoft/flow-studio theme. The ONLY file allowed to contain literal colours
+ * (scripts/check-css.mjs). Hosts re-map the --fs-* variables on .fs-root (or any
+ * ancestor) to their design system. Light values follow the Automazioni mockups.
+ */
+.fs-root {
+  /* surfaces and text */
+  --fs-bg: #f6f7f9;
+  --fs-surface: #ffffff;
+  --fs-surface-sub: #f8f9fb;
+  --fs-hover: #f2f4f7;
+  --fs-ink: #0b1220;
+  --fs-ink-2: #344054;
+  --fs-muted: #5b6474;
+  --fs-line: #e4e7ec;
+  --fs-line-2: #f0f2f5;
+  --fs-input: #d0d5dd;
+  --fs-on-brand: #ffffff;
+
+  /* brand and states */
+  --fs-brand: #4338ca;
+  --fs-brand-ink: #3730a3;
+  --fs-brand-50: #eef0ff;
+  --fs-brand-200: #c7d2fe;
+  --fs-ok: #047857;
+  --fs-ok-50: #e7f6ef;
+  --fs-warn: #b45309;
+  --fs-warn-50: #fff4e5;
+  --fs-err: #b42318;
+  --fs-err-50: #fef3f2;
+  --fs-ai: #6d28d9;
+  --fs-ai-50: #f4f0ff;
+  --fs-info: #175cd3;
+  --fs-info-50: #eff8ff;
+
+  /* categories (palette dots, node top border, minimap) */
+  --fs-cat-trigger: #0e9f6e;
+  --fs-cat-condition: #f59e0b;
+  --fs-cat-ai: #7c3aed;
+  --fs-cat-action: #4338ca;
+  --fs-cat-flow: #667085;
+  --fs-cat-trigger-50: #e7f6ef;
+  --fs-cat-condition-50: #fff4e5;
+  --fs-cat-ai-50: #f4f0ff;
+  --fs-cat-action-50: #eef0ff;
+  --fs-cat-flow-50: #f2f4f7;
+
+  /* shapes and type */
+  --fs-radius: 12px;
+  --fs-radius-sm: 9px;
+  --fs-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 6px 16px -10px rgba(16, 24, 40, 0.3);
+  --fs-shadow-pop: 0 4px 12px -6px rgba(16, 24, 40, 0.25);
+  --fs-font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --fs-font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+
+  /* canvas and path */
+  --fs-canvas: #fafbfc;
+  --fs-canvas-dot: #d0d5dd;
+  --fs-edge: #98a2b3;
+  --fs-edge-path: #0e9f6e;
+  --fs-edge-muted: #d0d5dd;
+  --fs-focus: #4338ca;
+  --fs-selected-ring: #ede9fe;
+  --fs-selected: #7c3aed;
+}
+
+.fs-root[data-fs-theme='dark'] {
+  --fs-bg: #0b1220;
+  --fs-surface: #111a2c;
+  --fs-surface-sub: #0f1727;
+  --fs-hover: #1a2438;
+  --fs-ink: #eef1f7;
+  --fs-ink-2: #c9d1e0;
+  --fs-muted: #96a0b5;
+  --fs-line: #253048;
+  --fs-line-2: #1c263b;
+  --fs-input: #34405a;
+  --fs-on-brand: #ffffff;
+  --fs-brand: #818cf8;
+  --fs-brand-ink: #c7d2fe;
+  --fs-brand-50: #1e2347;
+  --fs-brand-200: #3b4290;
+  --fs-ok: #34d399;
+  --fs-ok-50: #0f2e24;
+  --fs-warn: #fbbf24;
+  --fs-warn-50: #33260b;
+  --fs-err: #f87171;
+  --fs-err-50: #3a1515;
+  --fs-ai: #a78bfa;
+  --fs-ai-50: #241a40;
+  --fs-info: #60a5fa;
+  --fs-info-50: #0f2340;
+  --fs-cat-trigger: #34d399;
+  --fs-cat-condition: #fbbf24;
+  --fs-cat-ai: #a78bfa;
+  --fs-cat-action: #818cf8;
+  --fs-cat-flow: #94a3b8;
+  --fs-cat-trigger-50: #0f2e24;
+  --fs-cat-condition-50: #33260b;
+  --fs-cat-ai-50: #241a40;
+  --fs-cat-action-50: #1e2347;
+  --fs-cat-flow-50: #1a2438;
+  --fs-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 16px -10px rgba(0, 0, 0, 0.7);
+  --fs-shadow-pop: 0 4px 12px -6px rgba(0, 0, 0, 0.6);
+  --fs-canvas: #0d1424;
+  --fs-canvas-dot: #253048;
+  --fs-edge: #5b6782;
+  --fs-edge-path: #34d399;
+  --fs-edge-muted: #2a3550;
+  --fs-focus: #818cf8;
+  --fs-selected-ring: #2e2356;
+  --fs-selected: #a78bfa;
+}
+
+/* xyflow internals re-mapped onto the theme */
+.fs-root .react-flow {
+  --xy-background-color: var(--fs-canvas);
+  --xy-background-pattern-color: var(--fs-canvas-dot);
+  --xy-edge-stroke: var(--fs-edge);
+  --xy-edge-stroke-selected: var(--fs-brand);
+  --xy-connectionline-stroke: var(--fs-brand);
+  --xy-handle-background-color: var(--fs-surface);
+  --xy-handle-border-color: var(--fs-edge);
+  --xy-minimap-background-color: var(--fs-surface);
+  --xy-minimap-mask-background-color: rgba(67, 56, 202, 0.06);
+  --xy-minimap-mask-stroke-color: var(--fs-brand);
+  --xy-controls-button-background-color: var(--fs-surface);
+  --xy-controls-button-background-color-hover: var(--fs-hover);
+  --xy-controls-button-color: var(--fs-ink-2);
+  --xy-controls-button-border-color: var(--fs-line-2);
+  --xy-attribution-background-color: transparent;
+  --xy-selection-background-color: rgba(67, 56, 202, 0.08);
+  --xy-selection-border: 1px dashed var(--fs-brand);
+}

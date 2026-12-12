@@ -1,0 +1,29 @@
+/* Component styles. Colours only through --fs-* variables (see theme.css). */
+.fs-root {
+  font: 400 14px/1.45 var(--fs-font);
+  color: var(--fs-ink);
+  box-sizing: border-box;
+}
+
+.fs-root *,
+.fs-root *::before,
+.fs-root *::after {
+  box-sizing: inherit;
+}
+
+.fs-root :focus-visible {
+  outline: 2px solid var(--fs-focus);
+  outline-offset: 2px;
+}
+
+.fs-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

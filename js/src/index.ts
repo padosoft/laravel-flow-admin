@@ -1,3 +1,6 @@
+import '@xyflow/react/dist/style.css';
+import './theme/theme.css';
+import './theme/studio.css';
 import type { JSX } from 'react';
 import type { ConditionField, ConditionGroup, FieldRenderer, GraphV2, NodeTypeSchema, RunView } from './types';
 import type { StudioLabels } from './labels/defaultLabels';
