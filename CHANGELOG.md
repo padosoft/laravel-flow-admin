@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## 1.0.1 — 2026-12-12
+
+- Release under a version that does not collide with the legacy `1.0.0` tag of the former `laravel-flow-admin` repository, so Composer VCS installs resolve this package. No code changes.
+
 ## 1.0.0 — 2026-12-12
 
 First release of the rewrite. `padosoft/laravel-flow-admin` 2.x is replaced: see [UPGRADE.md](UPGRADE.md).
