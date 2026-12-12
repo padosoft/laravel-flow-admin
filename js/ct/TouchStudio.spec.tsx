@@ -87,7 +87,8 @@ for (const [name, viewport] of [
     test('ports have a 44 px touch target on screen', async ({ mount }) => {
       const c = await mount(<TouchStudioHarness />);
       const port = handle(c, 'decide', 'no');
-      const ring = await port.evaluate((el) => {
+      const ring = await port.evaluate((node) => {
+        const el = node as HTMLElement;
         const r = el.getBoundingClientRect();
         const inset = parseFloat(getComputedStyle(el, '::before').top);
         const scale = r.width / el.offsetWidth;

@@ -246,7 +246,6 @@
 .fs-studio--touch[data-fs-orientation='TB'] .fs-handle__label { left: 50%; top: 26px; }
 .fs-studio--touch .react-flow__controls-button { width: 44px; height: 44px; }
 .fs-studio--touch .react-flow__controls-button svg { max-width: 18px; max-height: 18px; }
-.fs-studio--touch .fs-sr-live { top: auto; bottom: 56px; }
 .fs-root .fs-handle.clickconnecting { border-color: var(--fs-selected); box-shadow: 0 0 0 5px var(--fs-selected-ring); }
 .fs-studio--connecting .fs-node--connect-target { border-color: var(--fs-ok); box-shadow: 0 0 0 4px var(--fs-ok-50), var(--fs-shadow); }
 .fs-studio--connecting .fs-node--connect-source { box-shadow: 0 0 0 4px var(--fs-selected-ring), var(--fs-shadow); }
