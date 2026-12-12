@@ -25,7 +25,7 @@ final class PackageMetadataTest extends TestCase
     {
         $c = $this->composer();
 
-        $this->assertSame('padosoft/laravel-flow-studio', $c['name']);
+        $this->assertSame('padosoft/laravel-flow-admin', $c['name']);
         $this->assertSame('Apache-2.0', $c['license']);
         $this->assertSame('stable', $c['minimum-stability']);
         $this->assertSame('^8.5', $c['require']['php']);
@@ -45,7 +45,7 @@ final class PackageMetadataTest extends TestCase
     {
         $root = dirname(__DIR__, 2);
 
-        $this->assertStringContainsString('## 1.0.0', (string) file_get_contents($root . '/CHANGELOG.md'));
+        $this->assertStringContainsString('## 3.0.0', (string) file_get_contents($root . '/CHANGELOG.md'));
         $this->assertStringContainsString('laravel-flow-admin', (string) file_get_contents($root . '/UPGRADE.md'));
         $readme = (string) file_get_contents($root . '/README.md');
         foreach (['StudioAuthorizer', 'NodeCatalog', '@padosoft/flow-studio', 'npm.pkg.github.com', '--fs-brand', 'docs/screenshots/studio.png'] as $needle) {

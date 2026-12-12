@@ -19,11 +19,11 @@ jobs:
     name: PHP 8.5 / Laravel 13
     defaults:
       run:
-        working-directory: laravel-flow-studio
+        working-directory: laravel-flow-admin
     steps:
       - uses: actions/checkout@v7
         with:
-          path: laravel-flow-studio
+          path: laravel-flow-admin
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -43,16 +43,16 @@ jobs:
     name: JS (Node 22)
     defaults:
       run:
-        working-directory: laravel-flow-studio
+        working-directory: laravel-flow-admin
     steps:
       - uses: actions/checkout@v7
         with:
-          path: laravel-flow-studio
+          path: laravel-flow-admin
       - uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: laravel-flow-studio/package-lock.json
+          cache-dependency-path: laravel-flow-admin/package-lock.json
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
@@ -69,4 +69,4 @@ jobs:
         uses: actions/upload-artifact@v5
         with:
           name: playwright-report
-          path: laravel-flow-studio/js/playwright-report
+          path: laravel-flow-admin/js/playwright-report

@@ -1,8 +1,8 @@
-# laravel-flow-studio
+# Laravel Flow Studio — `padosoft/laravel-flow-admin` 3.x
 
 Visual editor and run inspector for [`padosoft/laravel-flow`](https://github.com/padosoft/laravel-flow) 3.x graphs, in two parts:
 
-- **`padosoft/laravel-flow-studio`** (Composer) — a Laravel package that exposes **8 JSON routes**: node catalog, definition read / save draft / publish / dry run, run read / retry / re-run one node. No views, no Blade, no served assets.
+- **`padosoft/laravel-flow-admin`** 3.x (Composer) — a Laravel package that exposes **8 JSON routes**: node catalog, definition read / save draft / publish / dry run, run read / retry / re-run one node. No views, no Blade, no served assets.
 - **`@padosoft/flow-studio`** (npm, GitHub Packages) — React 19 components: `FlowStudio` (palette, canvas, inspector, minimap, undo/redo, read-only and run views), `ConditionBuilder` (nested AND/OR), `RunTimeline`, and `autoLayout`.
 
 The host application owns authentication, authorization, the node catalog and the page around the editor. Both parts are themable (`--fs-*` CSS variables) and every visible string is replaceable (`labels`).
@@ -19,7 +19,7 @@ The host application owns authentication, authorization, the node catalog and th
 ## Install the Laravel package
 
 ```bash
-composer require padosoft/laravel-flow-studio
+composer require padosoft/laravel-flow-admin:^3.0
 php artisan vendor:publish --tag=flow-studio-config   # optional: config/flow-studio.php
 ```
 

@@ -1,27 +1,23 @@
 # Changelog
 
-All notable changes to `padosoft/laravel-flow-studio` and `@padosoft/flow-studio` are documented in this file.
-Entries up to 2.4.0 belong to the previous package `padosoft/laravel-flow-admin`.
+All notable changes to `padosoft/laravel-flow-admin` and `@padosoft/flow-studio` are documented in this file.
+Entries up to 2.4.0 are the Blade + Alpine admin panel; 3.0 is the Laravel Flow Studio rewrite.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-## 1.1.0 — 2026-12-12
+## 3.0.0 — 2026-12-12
+
+**Laravel Flow Studio.** Major rewrite of `padosoft/laravel-flow-admin`: the Blade + Alpine admin panel is replaced by a React visual flow editor and run inspector (`@padosoft/flow-studio` on npm) on top of `padosoft/laravel-flow` 3.0. The 2.x line stays available for existing installs (`^2.4`): see [UPGRADE.md](UPGRADE.md) to move to 3.0.
 
 - `flow-studio.register_routes` (default `true`): set it to `false` and call `FlowStudio::routes()` inside your own route group to mount the 8 JSON routes behind your auth, tenancy and throttling. The JSON error shape also applies when the host adds a name prefix.
-
-## 1.0.1 — 2026-12-12
-
-- Release under a version that does not collide with the legacy `1.0.0` tag of the former `laravel-flow-admin` repository, so Composer VCS installs resolve this package. No code changes.
-
-## 1.0.0 — 2026-12-12
 
 First release of the rewrite. `padosoft/laravel-flow-admin` 2.x is replaced: see [UPGRADE.md](UPGRADE.md).
 
 ### Added
 
-- **Laravel package `padosoft/laravel-flow-studio`** (requires `padosoft/laravel-flow` ^3.0, PHP 8.5, Laravel 13): 8 JSON routes under `flow-studio/api` (catalog, definition show / draft / publish / dry run, run show / retry / re-run node), named `flow-studio.*`.
+- **Laravel package `padosoft/laravel-flow-admin` 3.x** (requires `padosoft/laravel-flow` ^3.0, PHP 8.5, Laravel 13): 8 JSON routes under `flow-studio/api` (catalog, definition show / draft / publish / dry run, run show / retry / re-run node), named `flow-studio.*`.
   - `Contracts\StudioAuthorizer` (deny-all by default, every action checked first), `Contracts\NodeCatalog`, optional `Contracts\RunNodePresenter` and `Contracts\ResolvesActor`.
   - Drafts saved with optimistic concurrency (`baseChecksum`, 409 `checksum_superato`); graphs validated by the core before saving.
   - `writeOnly` config fields never returned and preserved when omitted on save.
