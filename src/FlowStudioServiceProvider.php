@@ -47,7 +47,9 @@ final class FlowStudioServiceProvider extends ServiceProvider
             });
         }
 
-        $this->loadRoutesFrom(__DIR__ . '/../routes/flow-studio.php');
+        if ((bool) config('flow-studio.register_routes', true)) {
+            $this->loadRoutesFrom(FlowStudio::routesPath());
+        }
 
         // JSON error shape for the flow-studio.* routes only (null = fall through).
         $this->callAfterResolving(ExceptionHandler::class, function (ExceptionHandler $handler): void {

@@ -46,7 +46,7 @@ final class StudioErrorResponder
     {
         $name = $request->route()?->getName();
 
-        return is_string($name) && str_starts_with($name, 'flow-studio.');
+        return is_string($name) && (str_starts_with($name, 'flow-studio.') || str_contains($name, '.flow-studio.'));
     }
 
     /**
