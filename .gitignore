@@ -1,5 +1,5 @@
 /vendor
-/node_modules
+node_modules/
 /public/vendor/flow-admin
 /build
 /coverage
@@ -24,3 +24,14 @@ Thumbs.db
 .claude/scheduled_tasks.lock
 .claude/scheduled_tasks.json
 .claude/sessions/
+
+# js workspace
+/js/dist
+/js/storybook-static
+/js/demo/dist
+/js/test-results
+/js/playwright-report
+/js/playwright/.cache
+/js/ct/.cache
+/workbench/database/*.sqlite
+.superpowers/

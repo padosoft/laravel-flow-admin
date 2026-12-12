@@ -1,13 +1,13 @@
 {
-    "name": "padosoft/laravel-flow-admin",
-    "description": "Professional UI/UX admin panel for padosoft/laravel-flow — pixel-perfect Blade + Alpine.js dashboard with KPIs, run timeline, approvals, outbox, definitions and ⌘K palette.",
+    "name": "padosoft/laravel-flow-studio",
+    "description": "JSON API for the padosoft/laravel-flow visual Studio: catalog, versioned definitions with optimistic checksums, dry-run, run detail with highlighted path, retry and node rerun. Pairs with the @padosoft/flow-studio React package.",
     "keywords": [
         "laravel",
         "flow",
-        "admin",
-        "dashboard",
-        "ui",
-        "workflow"
+        "workflow",
+        "studio",
+        "editor",
+        "api"
     ],
     "license": "Apache-2.0",
     "type": "library",
@@ -19,39 +19,40 @@
         }
     ],
     "require": {
-        "php": "^8.3",
+        "php": "^8.5",
+        "illuminate/cache": "^13.0",
         "illuminate/config": "^13.0",
+        "illuminate/database": "^13.0",
         "illuminate/http": "^13.0",
         "illuminate/routing": "^13.0",
         "illuminate/support": "^13.0",
-        "illuminate/view": "^13.0",
-        "padosoft/laravel-flow": "^2.4"
-    },
-    "suggest": {
-        "padosoft/laravel-flow-ai": "Enables the Studio 'Build with AI' panel — turn a natural-language prompt into a validated draft graph. Optional; the admin boots and runs without it (the AI features stay hidden / return 404)."
+        "illuminate/validation": "^13.0",
+        "padosoft/laravel-flow": "^3.0"
     },
     "require-dev": {
-        "orchestra/testbench": "^11.0",
-        "phpunit/phpunit": "^11.0",
-        "laravel/pint": "^1.18",
-        "phpstan/phpstan": "^2.0",
         "larastan/larastan": "^3.0",
-        "padosoft/laravel-flow-ai": "^1.0"
+        "laravel/pint": "^1.18",
+        "mockery/mockery": "^1.6",
+        "orchestra/testbench": "^11.0",
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^12.0"
     },
     "autoload": {
         "psr-4": {
-            "Padosoft\\LaravelFlowAdmin\\": "src/"
+            "Padosoft\\LaravelFlowStudio\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Padosoft\\LaravelFlowAdmin\\Tests\\": "tests/"
+            "Padosoft\\LaravelFlowStudio\\Tests\\": "tests/",
+            "Workbench\\App\\": "workbench/app/",
+            "Workbench\\Database\\Seeders\\": "workbench/database/seeders/"
         }
     },
     "extra": {
         "laravel": {
             "providers": [
-                "Padosoft\\LaravelFlowAdmin\\FlowAdminServiceProvider"
+                "Padosoft\\LaravelFlowStudio\\FlowStudioServiceProvider"
             ]
         }
     },
@@ -60,9 +61,16 @@
         "format:test": "pint --test",
         "analyse": "phpstan analyse --memory-limit=2G",
         "test": "phpunit",
-        "test:unit": "phpunit --testsuite=Unit",
-        "test:feature": "phpunit --testsuite=Feature",
-        "test:architecture": "phpunit --testsuite=Architecture"
+        "quality": [
+            "@format:test",
+            "@analyse",
+            "@test"
+        ],
+        "serve": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php vendor/bin/testbench workbench:build --ansi",
+            "@php vendor/bin/testbench serve --port=8123 --ansi"
+        ]
     },
     "config": {
         "optimize-autoloader": true,

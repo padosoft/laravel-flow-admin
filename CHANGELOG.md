@@ -1,10 +1,36 @@
 # Changelog
 
-All notable changes to `padosoft/laravel-flow-admin` will be documented in this file.
+All notable changes to `padosoft/laravel-flow-studio` and `@padosoft/flow-studio` are documented in this file.
+Entries up to 2.4.0 belong to the previous package `padosoft/laravel-flow-admin`.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## 1.0.0 — 2026-12-12
+
+First release of the rewrite. `padosoft/laravel-flow-admin` 2.x is replaced: see [UPGRADE.md](UPGRADE.md).
+
+### Added
+
+- **Laravel package `padosoft/laravel-flow-studio`** (requires `padosoft/laravel-flow` ^3.0, PHP 8.5, Laravel 13): 8 JSON routes under `flow-studio/api` (catalog, definition show / draft / publish / dry run, run show / retry / re-run node), named `flow-studio.*`.
+  - `Contracts\StudioAuthorizer` (deny-all by default, every action checked first), `Contracts\NodeCatalog`, optional `Contracts\RunNodePresenter` and `Contracts\ResolvesActor`.
+  - Drafts saved with optimistic concurrency (`baseChecksum`, 409 `checksum_superato`); graphs validated by the core before saving.
+  - `writeOnly` config fields never returned and preserved when omitted on save.
+  - Run views with executed path, redacted and truncated node input/output previews, retry permissions.
+  - Dry run throttled (`dry_run_throttle`).
+  - Nodes whose type is outside the user's catalog: config withheld on read, kept on save, refused when new.
+- **npm package `@padosoft/flow-studio`** (React 19, TypeScript, GitHub Packages):
+  - `FlowStudio`: palette with search and drag-and-drop, canvas (`@xyflow/react`) with typed port wiring and refusal messages, JSON-schema inspector with builtin and host renderers, minimap, undo/redo, keyboard shortcuts, read-only mode, run overlay, LR/TB orientation.
+  - `ConditionBuilder`: nested AND/OR groups (max depth 3), generic field types (`string`, `number`, `boolean`, `date`, `datetime`, `time`, `enum`, `ref`, `list`) with the operators the core supports for each, `ref` fields searched through the host's `resolveRefOptions(refType, query)`, keyboard field search.
+  - `RunTimeline`: steps in execution order, errors, outputs, retry from a node and re-run of an action.
+  - `autoLayout` (elkjs, deterministic), `defaultLabels`, exported types.
+  - Theme through `--fs-*` CSS variables (light and dark), every visible string replaceable through `labels`.
+- Storybook stories, Playwright component tests and an end-to-end scenario against a Testbench workbench.
+
+### Removed
+
+- Blade/Alpine admin panel, served assets, read-model adapters, the `flow-admin` config and every 2.x route.
 
 ## [2.4.0] - 2026-08-26
 
