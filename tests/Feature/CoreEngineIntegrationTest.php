@@ -44,6 +44,18 @@ final class CoreEngineIntegrationTest extends TestCase
     }
 
     #[Test]
+    public function dry_run_of_a_published_version_goes_through_dry_run_definition(): void
+    {
+        $this->requireCore3('dryRunDefinition');
+        $this->allowAll();
+        $this->seedDefinition('ferie', published: 1);
+
+        $this->postJson(route('flow-studio.definitions.dry-run', 'ferie'), ['input' => [], 'version' => 1])
+            ->assertOk()
+            ->assertJsonPath('result.nodeStates.a', 'succeeded');
+    }
+
+    #[Test]
     public function retry_and_rerun_create_a_new_run_through_the_core(): void
     {
         $this->requireCore3('retryRun');
