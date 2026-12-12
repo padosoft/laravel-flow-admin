@@ -379,6 +379,14 @@ Import `@padosoft/flow-studio/style.css` once. All colours, fonts and radii are 
 | `--fs-focus` | `#4338ca` |
 | `--fs-selected-ring` | `#ede9fe` |
 | `--fs-selected` | `#7c3aed` |
+| `--fs-icon-color` | `currentColor` |
+| `--fs-icon-size` | `14px` |
+| `--fs-icon-size-node` | `11px` |
+| `--fs-icon-size-inspector` | `18px` |
+| `--fs-icon-stroke` | `2` |
+| `--fs-icon-svg-display` | `block` |
+
+Icons are inline SVG (no fonts, no `data:` URIs, so they render under a strict CSP) drawn with `currentColor`. Builtins: `trigger`, `condition`, `action`, `flow`, `ai`, `approval`, `notification` (plus `lock`, `undo`, `redo`, `grid`); a node whose `icon` is not a builtin gets its category's icon, else a neutral fallback. Every icon keeps the `fs-icon fs-icon-{icon}` classes: to use your own, style `.fs-icon-{icon}` and set `--fs-icon-svg-display: none`.
 
 ## Labels
 

@@ -59,3 +59,20 @@ test('studio matches the mockup layout', async ({ mount }) => {
   await expect(c.getByRole('complementary', { name: 'Ispettore' })).toContainText("Decide l'AI");
   await expect(c).toHaveScreenshot('studio-mockup.png');
 });
+
+test('palette, node and toolbar icons are drawn (inline SVG, themed by currentColor)', async ({ mount }) => {
+  const c = await mount(<FlowStudioHarness />);
+  const icons = c.locator('.fs-palette .fs-icon');
+  expect(await icons.count()).toBeGreaterThan(5);
+  for (const icon of await icons.all()) {
+    const box = (await icon.boundingBox())!;
+    expect(box.width).toBeGreaterThan(8);
+    await expect(icon.locator('svg path')).toHaveCount(1);
+  }
+  await expect(c.locator('[data-fs-node] .fs-node__cat .fs-icon svg').first()).toBeVisible();
+  await expect(c.getByRole('toolbar').locator('.fs-icon svg')).toHaveCount(3);
+  // The stroke follows the category colour of the palette tile.
+  const tile = c.locator('.fs-palette__icon.fs-cat-bg--trigger').first();
+  const [tileColor, stroke] = await Promise.all([tile.evaluate((el) => getComputedStyle(el).color), tile.locator('svg').evaluate((el) => getComputedStyle(el).stroke)]);
+  expect(stroke).toBe(tileColor);
+});
