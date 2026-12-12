@@ -19,6 +19,10 @@ application lives outside this repository (automation contracts §4); exported s
 - JS: `npm run quality -w js` (= eslint + `tsc --noEmit` + vitest + library build + `check:css`),
   `npm run test:ct -w js` (Playwright component tests), `npm run test:e2e -w js` (scenario against Testbench),
   `npm run storybook -w js`.
+- Demo: `npm run build:demo -w js && composer serve` → http://127.0.0.1:8123/demo. `workbench/` (demo nodes,
+  allow-all authorizer, seeder, `/demo` routes) is development-only and never part of the package.
+- `composer.json` keeps a `path` repository to `../laravel-flow` until core 3.0.0 is tagged; remove it then
+  (`PackageMetadataTest::no_path_repository_ships_in_the_release` is incomplete until that happens).
 
 ## Rules
 

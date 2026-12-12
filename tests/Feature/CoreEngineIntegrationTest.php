@@ -23,17 +23,9 @@ final class CoreEngineIntegrationTest extends TestCase
         $app['config']->set('laravel-flow.persistence.enabled', true);
     }
 
-    private function requireCore3(string $method): void
-    {
-        if (! method_exists(FlowEngine::class, $method)) {
-            $this->markTestIncomplete("Core 3.0 FlowEngine::{$method}() not available yet.");
-        }
-    }
-
     #[Test]
     public function dry_run_executes_the_latest_draft_through_the_core(): void
     {
-        $this->requireCore3('dryRunDefinition');
         $this->allowAll();
         $this->seedDefinition('ferie', published: 1, draft: 2);
 
@@ -46,7 +38,6 @@ final class CoreEngineIntegrationTest extends TestCase
     #[Test]
     public function dry_run_of_a_published_version_goes_through_dry_run_definition(): void
     {
-        $this->requireCore3('dryRunDefinition');
         $this->allowAll();
         $this->seedDefinition('ferie', published: 1);
 
@@ -58,7 +49,6 @@ final class CoreEngineIntegrationTest extends TestCase
     #[Test]
     public function retry_and_rerun_create_a_new_run_through_the_core(): void
     {
-        $this->requireCore3('retryRun');
         $this->allowAll();
         $this->seedDefinition('ferie', published: 1);
         /** @var FlowEngine $engine */
