@@ -1,12 +1,13 @@
-import type { JSX } from 'react';
+import { useState, type JSX } from 'react';
 import { LabelsProvider, useLabels } from '../labels/LabelsContext';
 import type { StudioLabels } from '../labels/defaultLabels';
 import type { RunNodeView, RunView } from '../types';
 
 export interface RunTimelineProps {
   run: RunView;
-  onRetry?(fromNodeId?: string): void;
-  onRerunNode?(nodeId: string): void;
+  /** Return the request's promise to keep the retry buttons disabled until it settles. */
+  onRetry?(fromNodeId?: string): void | Promise<unknown>;
+  onRerunNode?(nodeId: string): void | Promise<unknown>;
   labels?: Partial<StudioLabels>;
 }
 
@@ -31,7 +32,7 @@ const ran = (n: RunNodeView) => n.status === 'succeeded' || n.status === 'failed
 
 const UNFINISHED = new Set(['pending', 'queued', 'running', 'paused', 'waiting', 'blocked']);
 
-function Step({ node, onPath, isRoot, canRetry, onRetry, onRerunNode }: { node: RunNodeView; onPath: boolean; isRoot: boolean; canRetry: boolean; onRetry?: (id?: string) => void; onRerunNode?: (id: string) => void }) {
+function Step({ node, onPath, isRoot, canRetry, busy, onRetry, onRerunNode }: { node: RunNodeView; onPath: boolean; isRoot: boolean; canRetry: boolean; busy: boolean; onRetry?: (id?: string) => void; onRerunNode?: (id: string) => void }) {
   const t = useLabels();
   const status = !onPath && node.status === 'pending' ? 'not_reached' : node.status;
   const time = onPath ? formatTime(node.startedAt) : null;
@@ -72,12 +73,12 @@ function Step({ node, onPath, isRoot, canRetry, onRetry, onRerunNode }: { node: 
         {(canRetry && onRetry && (node.status === 'failed' || node.status === 'timed_out')) || rerunnable ? (
           <div className="fs-step__actions">
             {canRetry && onRetry && (node.status === 'failed' || node.status === 'timed_out') ? (
-              <button type="button" className="fs-btn" onClick={() => onRetry(node.id)}>
+              <button type="button" className="fs-btn" disabled={busy} onClick={() => onRetry(node.id)}>
                 {t('run.retryFromHere')}
               </button>
             ) : null}
             {rerunnable ? (
-              <button type="button" className="fs-btn" onClick={() => onRerunNode(node.id)}>
+              <button type="button" className="fs-btn" disabled={busy} onClick={() => onRerunNode(node.id)}>
                 {t('run.rerunNode')}
               </button>
             ) : null}
@@ -88,8 +89,24 @@ function Step({ node, onPath, isRoot, canRetry, onRetry, onRerunNode }: { node: 
   );
 }
 
-function Timeline({ run, onRetry, onRerunNode }: Omit<RunTimelineProps, 'labels'>) {
+function Timeline({ run, onRetry: retry, onRerunNode: rerun }: Omit<RunTimelineProps, 'labels'>) {
   const t = useLabels();
+  // One request at a time: no double retries from a double click.
+  const [busy, setBusy] = useState(false);
+  const guard =
+    <A extends unknown[]>(fn: ((...a: A) => void | Promise<unknown>) | undefined) =>
+    fn &&
+    ((...a: A) => {
+      if (busy) return;
+      const pending = fn(...a);
+      if (pending instanceof Promise) {
+        setBusy(true);
+        const done = () => setBusy(false);
+        void pending.then(done, done);
+      }
+    });
+  const onRetry = guard(retry);
+  const onRerunNode = guard(rerun);
   // The core retries only finished runs: no retry buttons while it is still going.
   const canRetry = run.can?.retry === true && !UNFINISHED.has(run.status);
   const byId = new Map(run.nodes.map((n) => [n.id, n]));
@@ -102,17 +119,17 @@ function Timeline({ run, onRetry, onRerunNode }: Omit<RunTimelineProps, 'labels'
     <section className="fs-root fs-timeline" aria-label={t('run.label')}>
       {canRetry && onRetry ? (
         <div className="fs-timeline__head">
-          <button type="button" className="fs-btn fs-btn--primary" onClick={() => onRetry()}>
+          <button type="button" className="fs-btn fs-btn--primary" disabled={busy} onClick={() => onRetry()}>
             {t('run.retryAll')}
           </button>
         </div>
       ) : null}
       <ol className="fs-steps">
         {onPath.map((n) => (
-          <Step key={n.id} node={n} onPath isRoot={isRoot(n.id)} canRetry={canRetry} onRetry={onRetry} onRerunNode={onRerunNode} />
+          <Step key={n.id} node={n} onPath isRoot={isRoot(n.id)} canRetry={canRetry} busy={busy} onRetry={onRetry} onRerunNode={onRerunNode} />
         ))}
         {rest.map((n) => (
-          <Step key={n.id} node={n} onPath={false} isRoot={isRoot(n.id)} canRetry={canRetry} onRetry={onRetry} onRerunNode={onRerunNode} />
+          <Step key={n.id} node={n} onPath={false} isRoot={isRoot(n.id)} canRetry={canRetry} busy={busy} onRetry={onRetry} onRerunNode={onRerunNode} />
         ))}
       </ol>
     </section>

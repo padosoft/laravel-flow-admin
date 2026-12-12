@@ -137,7 +137,7 @@ function RunPage({ id }: { id: string }) {
         <p>
           retry run: <span data-testid="retry-run-id">{retried}</span>
         </p>
-        <RunTimeline run={run} onRetry={(from) => void retry(from)} onRerunNode={(node) => void rerun(node)} />
+        <RunTimeline run={run} onRetry={retry} onRerunNode={rerun} />
       </aside>
     </div>
   );

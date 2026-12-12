@@ -20,6 +20,7 @@
     ],
     "require": {
         "php": "^8.5",
+        "illuminate/cache": "^13.0",
         "illuminate/config": "^13.0",
         "illuminate/database": "^13.0",
         "illuminate/http": "^13.0",

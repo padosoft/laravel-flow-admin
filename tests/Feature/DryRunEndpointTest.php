@@ -123,5 +123,6 @@ final class DryRunEndpointTest extends TestCase
         }
 
         $this->postJson(route('flow-studio.definitions.dry-run', 'rimborsi'), ['input' => []])->assertStatus(429);
+        $this->assertContains('throttle:flow-studio-dry-run', app('router')->getRoutes()->getByName('flow-studio.definitions.dry-run')->gatherMiddleware());
     }
 }

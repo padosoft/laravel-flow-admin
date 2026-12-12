@@ -33,7 +33,8 @@ The service provider is auto-discovered. `config/flow-studio.php`:
 | `catalog` | `ArrayNodeCatalog` (empty) | your `Contracts\NodeCatalog` implementation |
 | `presenter` | `NullRunNodePresenter` | optional `Contracts\RunNodePresenter` (per-node summary in run views) |
 | `output_preview_bytes` | `2048` | node input/output previews in run views are truncated past this size |
-| `dry_run_throttle` | `30,1` | `throttle` middleware value of the dry-run route |
+| `dry_run_throttle` | `30,1` | max attempts, minutes of the named rate limiter `flow-studio-dry-run` (per user, else per IP) |
+| `retry_throttle` | `10,1` | same for `flow-studio-retry`, shared by retry and re-run |
 
 ### Authorize: `StudioAuthorizer`
 
@@ -178,7 +179,7 @@ All under `{prefix}` (default `/flow-studio/api`), JSON in and out, named `flow-
 }
 ```
 
-Errors: 403 `{message: "Forbidden."}`, 404 `{message: "Not found."}`, 409 lifecycle conflicts (including a retry of a run that has not finished), 422 validation (`errors: [{path, message}]`) or invalid graph (`errors: [{nodeId?, message}]`), 429 dry-run throttle.
+Errors: 403 `{message: "Forbidden."}`, 404 `{message: "Not found."}`, 409 lifecycle conflicts (including a retry of a run that has not finished), 422 validation (`errors: [{path, message}]`) or invalid graph (`errors: [{nodeId?, message}]`), 429 dry-run or retry throttle.
 
 ## Install the npm package
 
@@ -235,7 +236,7 @@ export function AutomationEditor({ id }: { id: string }) {
 | `onSelectNode` | `(id \| null) => void` | selection callback |
 | `resolveRefOptions` | `(refType, query) => RefOption[] \| Promise<RefOption[]>` | options of `ref` condition fields (see below) |
 
-Also exported: `ConditionBuilder({fields, value, onChange, renderers?, readOnly?, labels?, resolveRefOptions?})`, `RunTimeline({run, onRetry?, onRerunNode?, labels?})` (retry buttons appear only with the callback and `run.can.retry`), `autoLayout(graph, 'LR' | 'TB')`, `defaultLabels` and the types (`GraphV2`, `NodeTypeSchema`, `ConditionGroup`, `ConditionLeaf`, `ConditionField`, `RefOption`, `ResolveRefOptions`, `RunView`, `StudioLabels`, …).
+Also exported: `ConditionBuilder({fields, value, onChange, renderers?, readOnly?, labels?, resolveRefOptions?})`, `RunTimeline({run, onRetry?, onRerunNode?, labels?})` (retry buttons appear only with the callback, `run.can.retry` and a finished run; return the request's promise from the callback to keep them disabled until it settles), `autoLayout(graph, 'LR' | 'TB')`, `defaultLabels` and the types (`GraphV2`, `NodeTypeSchema`, `ConditionGroup`, `ConditionLeaf`, `ConditionField`, `RefOption`, `ResolveRefOptions`, `RunView`, `StudioLabels`, …).
 
 In read-only views (`readOnly` or `run`) host renderers receive `props.readOnly: true` and their `onChange` is ignored.
 

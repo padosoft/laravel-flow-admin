@@ -24,6 +24,6 @@ final class CustomPrefixTest extends TestCase
         $this->assertNotNull($route);
         $this->assertSame('x/api/catalog', $route->uri());
         $this->assertSame([ForceJsonResponse::class, 'api', 'auth:sanctum'], $route->middleware());
-        $this->assertContains('throttle:30,1', app('router')->getRoutes()->getByName('flow-studio.definitions.dry-run')?->middleware() ?? []);
+        $this->assertContains('throttle:flow-studio-dry-run', app('router')->getRoutes()->getByName('flow-studio.definitions.dry-run')?->middleware() ?? []);
     }
 }

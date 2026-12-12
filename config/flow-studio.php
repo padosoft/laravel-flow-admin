@@ -22,6 +22,8 @@ return [
     // Node outputs larger than this (JSON bytes) are truncated in the run detail.
     'output_preview_bytes' => 2048,
 
-    // Laravel throttle spec (max attempts, decay minutes) for the dry-run route.
+    // "max attempts,decay minutes" per user (else per IP), as the named rate
+    // limiters `flow-studio-dry-run` and `flow-studio-retry` (retry + rerun together).
     'dry_run_throttle' => '30,1',
+    'retry_throttle' => '10,1',
 ];

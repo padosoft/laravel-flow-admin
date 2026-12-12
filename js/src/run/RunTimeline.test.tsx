@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockupCatalog } from '../fixtures/catalog';
@@ -53,6 +53,19 @@ describe('RunTimeline', () => {
     expect(screen.queryByRole('button', { name: 'Retry all' })).toBeNull();
     rerender(<RunTimeline run={failedRun({ status: 'partially_succeeded' })} onRetry={vi.fn()} />);
     expect(screen.getByRole('button', { name: 'Retry all' })).toBeInTheDocument();
+  });
+
+  it('while a retry request is pending every retry button is disabled', async () => {
+    let finish!: () => void;
+    const onRetry = vi.fn(() => new Promise<void>((resolve) => (finish = resolve)));
+    render(<RunTimeline run={failedRun()} onRetry={onRetry} onRerunNode={vi.fn()} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Retry all' }));
+    expect(screen.getByRole('button', { name: 'Retry all' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Retry from here' })).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Retry all' }));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    await act(async () => finish());
+    expect(screen.getByRole('button', { name: 'Retry all' })).toBeEnabled();
   });
 
   it('retry all and retry from the failed node', async () => {

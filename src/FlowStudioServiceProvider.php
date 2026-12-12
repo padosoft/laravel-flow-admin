@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace Padosoft\LaravelFlowStudio;
 
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Foundation\Exceptions\Handler;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Padosoft\LaravelFlowStudio\Contracts\NodeCatalog;
 use Padosoft\LaravelFlowStudio\Contracts\RunNodePresenter;
@@ -35,6 +38,14 @@ final class FlowStudioServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__ . '/../config/flow-studio.php' => config_path('flow-studio.php'),
         ], 'flow-studio-config');
+
+        foreach (['flow-studio-dry-run' => 'dry_run_throttle', 'flow-studio-retry' => 'retry_throttle'] as $name => $key) {
+            RateLimiter::for($name, static function (Request $request) use ($key): Limit {
+                [$max, $minutes] = array_map('intval', array_pad(explode(',', (string) config("flow-studio.{$key}")), 2, 1));
+
+                return Limit::perMinutes(max($minutes, 1), max($max, 1))->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip()));
+            });
+        }
 
         $this->loadRoutesFrom(__DIR__ . '/../routes/flow-studio.php');
 

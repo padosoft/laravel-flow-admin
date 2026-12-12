@@ -49,6 +49,22 @@ final class RetryRunEndpointTest extends TestCase
     }
 
     #[Test]
+    public function retry_and_rerun_share_a_named_throttle(): void
+    {
+        $this->fakeEngine();
+        $this->allowAll();
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->postJson(route('flow-studio.runs.retry', 'r1'), [])->assertStatus(202);
+            $this->postJson(route('flow-studio.runs.nodes.rerun', ['r1', 'a']), [])->assertStatus(202);
+        }
+
+        $this->postJson(route('flow-studio.runs.retry', 'r1'), [])->assertStatus(429);
+        $this->postJson(route('flow-studio.runs.nodes.rerun', ['r1', 'a']), [])->assertStatus(429);
+        $this->assertContains('throttle:flow-studio-retry', app('router')->getRoutes()->getByName('flow-studio.runs.retry')->gatherMiddleware());
+    }
+
+    #[Test]
     public function it_retries_the_whole_run_without_from_node(): void
     {
         $engine = $this->fakeEngine();
