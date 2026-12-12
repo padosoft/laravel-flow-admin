@@ -1,3 +1,18 @@
+> [!CAUTION]
+> ## ⚠️ This package is DEPRECATED and no longer maintained
+>
+> **`padosoft/laravel-flow-admin` has been replaced by [Laravel Flow Studio](https://github.com/padosoft/laravel-flow-studio)** (`padosoft/laravel-flow-studio` + the React package `@padosoft/flow-studio`), which is far more powerful:
+>
+> - **visual drag-and-drop flow editor** (React, no Blade/Alpine) to build and publish automations;
+> - **nested AND/OR condition builder** with typed fields and host-provided lookups;
+> - **draft / publish with versions** and conflict detection;
+> - **dry-run** and a **run timeline** with retry and rerun of a single node;
+> - built for **laravel-flow 3.0** (host context, limits, timeouts, approvals, conditions).
+>
+> 👉 **Migrate now: [github.com/padosoft/laravel-flow-studio](https://github.com/padosoft/laravel-flow-studio)** — see its `UPGRADE.md` for the step-by-step guide from flow-admin 2.x.
+>
+> This repository URL now redirects to Laravel Flow Studio. The 2.x line receives no further features or fixes.
+
 <div align="center">
 
 # Laravel Flow Admin
