@@ -6,7 +6,7 @@
   "type": "module",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/padosoft/laravel-flow-admin.git",
+    "url": "git+https://github.com/padosoft/laravel-flow-studio.git",
     "directory": "js"
   },
   "publishConfig": {
