@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Padosoft\LaravelFlowStudio;
 
+use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Support\ServiceProvider;
 use Padosoft\LaravelFlowStudio\Contracts\NodeCatalog;
 use Padosoft\LaravelFlowStudio\Contracts\RunNodePresenter;
@@ -11,6 +13,7 @@ use Padosoft\LaravelFlowStudio\Contracts\StudioAuthorizer;
 use Padosoft\LaravelFlowStudio\Defaults\ArrayNodeCatalog;
 use Padosoft\LaravelFlowStudio\Defaults\DenyAllStudioAuthorizer;
 use Padosoft\LaravelFlowStudio\Defaults\NullRunNodePresenter;
+use Padosoft\LaravelFlowStudio\Http\StudioErrorResponder;
 
 final class FlowStudioServiceProvider extends ServiceProvider
 {
@@ -31,6 +34,13 @@ final class FlowStudioServiceProvider extends ServiceProvider
         ], 'flow-studio-config');
 
         $this->loadRoutesFrom(__DIR__ . '/../routes/flow-studio.php');
+
+        // JSON error shape for the flow-studio.* routes only (null = fall through).
+        $this->callAfterResolving(ExceptionHandler::class, function (ExceptionHandler $handler): void {
+            if ($handler instanceof Handler) {
+                $handler->renderable(StudioErrorResponder::render(...));
+            }
+        });
     }
 
     /**
