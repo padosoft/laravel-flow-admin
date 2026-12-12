@@ -10,12 +10,14 @@ export default defineConfig({
   timeout: 20_000,
   fullyParallel: true,
   reporter: process.env.CI ? 'github' : 'list',
-  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.01, animations: 'disabled' } },
+  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.002, animations: 'disabled' } },
   use: {
     ...devices['Desktop Chrome'],
     ctPort: 3100,
     ctCacheDir: './ct/.cache',
     viewport: { width: 1000, height: 700 },
+    locale: 'it-IT',
+    timezoneId: 'Europe/Rome',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 });

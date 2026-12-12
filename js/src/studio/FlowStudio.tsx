@@ -20,7 +20,7 @@ import { addNode, connect, disconnect, moveNode, removeNodes, updateConfig, type
 import { LabelsProvider, useLabels } from '../labels/LabelsContext';
 import type { StudioLabels } from '../labels/defaultLabels';
 import { layoutGraph } from '../layout/autoLayout';
-import type { RunOverlay } from '../run/runOverlay';
+import { buildRunOverlay, type RunOverlay } from '../run/runOverlay';
 import type { FieldRenderer, GraphNodeV2, GraphV2, JSONSchema, NodeTypeSchema, RunView } from '../types';
 import { RenderHookContext, StudioViewContext } from './context';
 import { Inspector } from './Inspector';
@@ -370,11 +370,14 @@ function Studio({ catalog, value, onChange, renderers = {}, readOnly = false, or
 }
 
 /** Visual editor of a laravel-flow graph (contract §4). Fully controlled through `value`/`onChange`. */
-export function FlowStudio({ labels, ...props }: FlowStudioProps & InternalProps): JSX.Element {
+export function FlowStudio({ labels, run, value, readOnly, __overlay, ...props }: FlowStudioProps & InternalProps): JSX.Element {
+  // A run shows the graph it executed, painted, and is never editable.
+  const overlay = useMemo(() => (run ? buildRunOverlay(run) : __overlay), [run, __overlay]);
+
   return (
     <LabelsProvider labels={labels}>
       <ReactFlowProvider>
-        <Studio {...props} />
+        <Studio {...props} value={run?.graph ?? value} readOnly={run ? true : readOnly} __overlay={overlay} />
       </ReactFlowProvider>
     </LabelsProvider>
   );

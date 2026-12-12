@@ -48,6 +48,7 @@ function StudioNodeImpl({ id, data, selected }: NodeProps<StudioFlowNode>) {
       data-fs-node={id}
       data-fs-category={category}
       data-fs-status={data.status}
+      data-fs-on-path={data.onPath === undefined ? undefined : String(data.onPath)}
       title={invalid ? t('node.invalid') : undefined}
     >
       {inputs.map((p, i) => (

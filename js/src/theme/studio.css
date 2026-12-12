@@ -172,3 +172,37 @@
 .fs-root .fs-mm--flow { fill: var(--fs-cat-flow); }
 .fs-root .react-flow__minimap { border: 1px solid var(--fs-line); border-radius: 10px; overflow: hidden; box-shadow: var(--fs-shadow-pop); }
 .fs-root .react-flow__controls { border: 1px solid var(--fs-line); border-radius: 10px; overflow: hidden; box-shadow: none; }
+
+/* Run overlay on the canvas */
+.fs-node--status-succeeded { border-color: var(--fs-ok); }
+.fs-node--status-failed, .fs-node--status-timed_out { border-color: var(--fs-err); box-shadow: 0 0 0 3px var(--fs-err-50), var(--fs-shadow); }
+.fs-node--status-running, .fs-node--status-waiting { border-color: var(--fs-info); box-shadow: 0 0 0 3px var(--fs-info-50), var(--fs-shadow); }
+.fs-node--status-skipped, .fs-node--status-not_reached { opacity: 0.5; border-color: var(--fs-edge-muted); }
+.fs-root .fs-edge--path .react-flow__edge-path { stroke: var(--fs-edge-path); stroke-width: 2.5; }
+.fs-root .fs-edge--muted .react-flow__edge-path { stroke: var(--fs-edge-muted); stroke-dasharray: 2 4; }
+
+/* Run timeline (mockup 05) */
+.fs-timeline { display: flex; flex-direction: column; gap: 10px; background: var(--fs-surface); }
+.fs-timeline__head { display: flex; justify-content: flex-end; }
+.fs-steps { list-style: none; margin: 0; padding: 0; }
+.fs-step { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; }
+.fs-step__rail { display: flex; flex-direction: column; align-items: center; }
+.fs-step__dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--fs-edge); background: var(--fs-surface); flex: none; }
+.fs-step__line { flex: 1; width: 2px; background: var(--fs-line); margin: 2px 0; }
+.fs-step:last-child .fs-step__line { display: none; }
+.fs-step--succeeded .fs-step__dot { border-color: var(--fs-ok); background: var(--fs-ok-50); }
+.fs-step--failed .fs-step__dot, .fs-step--timed_out .fs-step__dot { border-color: var(--fs-err); background: var(--fs-err-50); }
+.fs-step--running .fs-step__dot, .fs-step--waiting .fs-step__dot { border-color: var(--fs-info); background: var(--fs-info-50); }
+.fs-step--failed .fs-step__line { background: var(--fs-err-50); }
+.fs-step--not_reached, .fs-step--skipped { opacity: 0.6; }
+.fs-step--not_reached .fs-step__dot, .fs-step--skipped .fs-step__dot { border-style: dashed; }
+.fs-step__box { padding-bottom: 14px; min-width: 0; }
+.fs-step__head { display: flex; align-items: baseline; gap: 8px; justify-content: space-between; }
+.fs-step__label { font: 600 13.5px/1.3 var(--fs-font); }
+.fs-step--failed .fs-step__label { color: var(--fs-err); }
+.fs-step__meta { font-size: 12px; color: var(--fs-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.fs-step__text { font-size: 12.5px; color: var(--fs-ink-2); margin-top: 3px; }
+.fs-step__error { font-size: 12.5px; color: var(--fs-err); background: var(--fs-err-50); border-radius: 8px; padding: 7px 9px; margin-top: 6px; }
+.fs-step__output { margin-top: 6px; font-size: 12px; }
+.fs-step__output pre { margin: 4px 0 0; padding: 8px; background: var(--fs-surface-sub); border-radius: 8px; overflow: auto; }
+.fs-step__actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
