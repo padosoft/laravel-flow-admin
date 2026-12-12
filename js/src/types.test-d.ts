@@ -15,3 +15,18 @@ test('public types match the contract', () => {
   expectTypeOf<ConditionField['refType']>().toEqualTypeOf<string | undefined>();
   expectTypeOf<Parameters<ResolveRefOptions>>().toEqualTypeOf<[refType: string, query: string]>();
 });
+
+test('3.1 touch / canvas-only surface (serializable callbacks and commands)', async () => {
+  type P = import('./index').FlowStudioProps;
+  type Cmd = import('./index').StudioCommand;
+  type Handle = import('./index').FlowStudioHandle;
+  expectTypeOf<P['onChange']>().toEqualTypeOf<((g: GraphV2) => void) | undefined>();
+  expectTypeOf<P['touchMode']>().toEqualTypeOf<boolean | undefined>();
+  expectTypeOf<P['layout']>().toEqualTypeOf<'full' | 'canvas' | undefined>();
+  expectTypeOf<NonNullable<P['onSelectNode']>>().parameters.toEqualTypeOf<[id: string | null]>();
+  expectTypeOf<NonNullable<P['onGraphChange']>>().parameters.toEqualTypeOf<[graph: GraphV2]>();
+  expectTypeOf<NonNullable<P['onRequestAddNode']>>().parameters.toEqualTypeOf<[position: { x: number; y: number }, afterNodeId: string | null]>();
+  expectTypeOf<Cmd['type']>().toEqualTypeOf<'addNode' | 'updateNodeConfig' | 'removeNodes' | 'selectNode' | 'fitView' | 'undo' | 'redo' | 'autoLayout' | 'cancelConnect'>();
+  expectTypeOf<Handle['addNode']>().returns.toEqualTypeOf<string | null>();
+  expectTypeOf<Handle['getGraph']>().returns.toEqualTypeOf<GraphV2>();
+});

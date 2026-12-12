@@ -9,6 +9,9 @@ export { ConditionBuilder } from './conditions/ConditionBuilder';
 export { RunTimeline } from './run/RunTimeline';
 import { FlowStudio as FlowStudioImpl, type FlowStudioProps } from './studio/FlowStudio';
 
+export type { FlowStudioProps } from './studio/FlowStudio';
+export type { AddNodeOptions, FlowPosition, FlowStudioHandle, StudioCommand, StudioCommandResult, StudioLayout } from './studio/commands';
+
 /** Visual editor of a laravel-flow graph (contract §4), fully controlled through `value`/`onChange`. */
 export const FlowStudio: (props: FlowStudioProps) => JSX.Element = FlowStudioImpl;
 
