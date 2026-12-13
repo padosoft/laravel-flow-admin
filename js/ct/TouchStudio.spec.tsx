@@ -9,6 +9,23 @@ async function zoomPercent(root: Locator): Promise<number> {
   return Number((await root.locator('.fs-zoom').textContent())!.replace('%', ''));
 }
 
+/** Screen distance between where a wire starts / ends and the box of the port it belongs to (0 = on the port). */
+async function wireGap(root: Locator, edgeSource: string, port: string, end: 'start' | 'end', node: string, nodePort: string): Promise<number> {
+  const box = await handle(root, node, nodePort).evaluate((h) => {
+    const r = h.getBoundingClientRect();
+    return { left: r.left, right: r.right, top: r.top, bottom: r.bottom };
+  });
+  const tip = await root.locator(`.react-flow__edge[data-id^="${edgeSource}.${port}>"] path.react-flow__edge-path`).evaluate((p, at) => {
+    const path = p as SVGPathElement;
+    const pt = path.getPointAtLength(at === 'start' ? 0 : path.getTotalLength());
+    const m = path.getScreenCTM()!;
+    return { x: m.a * pt.x + m.c * pt.y + m.e, y: m.b * pt.x + m.d * pt.y + m.f };
+  }, end);
+  const dx = Math.max(box.left - tip.x, 0, tip.x - box.right);
+  const dy = Math.max(box.top - tip.y, 0, tip.y - box.bottom);
+  return Math.hypot(dx, dy);
+}
+
 const sessions = new WeakMap<Page, CDPSession>();
 
 /** Two-finger pinch on an empty part of the canvas, through CDP touch events. */
@@ -128,6 +145,23 @@ for (const [name, viewport] of [
       await c.getByRole('button', { name: 'native-undo' }).tap();
       await expect(c.locator('.react-flow__edge')).toHaveCount(0);
       expect(emitted.at(-1)!.connections).toEqual([]);
+    });
+
+    test('wires leave from the ports after the orientation changes (LR → TB → LR)', async ({ mount }) => {
+      const c = await mount(<TouchStudioHarness wired initialOrientation="LR" />);
+      await expect(c.locator('.react-flow__edge')).toHaveCount(2);
+      const wiresOnPorts = async (orientation: 'LR' | 'TB') => {
+        await expect(c.locator(`[data-fs-orientation="${orientation}"]`)).toHaveCount(1);
+        // a wire starts on the output it comes from and ends on the input it goes to
+        await expect.poll(() => wireGap(c, 'decide', 'si', 'start', 'decide', 'si')).toBeLessThan(2);
+        await expect.poll(() => wireGap(c, 'approva', 'out', 'start', 'approva', 'out')).toBeLessThan(2);
+        await expect.poll(() => wireGap(c, 'decide', 'si', 'end', 'approva', 'in')).toBeLessThan(2);
+      };
+      await wiresOnPorts('LR');
+      await c.getByRole('button', { name: 'native-orientation' }).tap();
+      await wiresOnPorts('TB');
+      await c.getByRole('button', { name: 'native-orientation' }).tap();
+      await wiresOnPorts('LR');
     });
   });
 }

@@ -23,9 +23,30 @@ export const touchGraph: GraphV2 = {
  * touch mode, graphs echoed back asynchronously as JSON copies (the bridge),
  * native buttons for undo and for an inspector edit (a new `value`).
  */
-export function TouchStudioHarness({ onEmit, onSelect }: { onEmit?: (g: GraphV2) => void; onSelect?: (id: string | null) => void }) {
-  const [value, setValue] = useState(touchGraph);
-  const latest = useRef(touchGraph);
+/** Same blocks, wired: decide «Sì» → approva → conferma. */
+const wiredGraph: GraphV2 = {
+  ...touchGraph,
+  connections: [
+    { sourceNodeId: 'decide', sourcePortKey: 'si', targetNodeId: 'approva', targetPortKey: 'in' },
+    { sourceNodeId: 'approva', sourcePortKey: 'out', targetNodeId: 'conferma', targetPortKey: 'in' },
+  ],
+};
+
+export function TouchStudioHarness({
+  onEmit,
+  onSelect,
+  wired = false,
+  initialOrientation = 'TB',
+}: {
+  onEmit?: (g: GraphV2) => void;
+  onSelect?: (id: string | null) => void;
+  wired?: boolean;
+  initialOrientation?: 'LR' | 'TB';
+}) {
+  const graph = wired ? wiredGraph : touchGraph;
+  const [value, setValue] = useState(graph);
+  const [orientation, setOrientation] = useState(initialOrientation);
+  const latest = useRef(graph);
   const studio = useRef<FlowStudioHandle>(null);
 
   return (
@@ -43,6 +64,9 @@ export function TouchStudioHarness({ onEmit, onSelect }: { onEmit?: (g: GraphV2)
         >
           native-edit
         </button>
+        <button type="button" onClick={() => setOrientation((o) => (o === 'LR' ? 'TB' : 'LR'))}>
+          native-orientation
+        </button>
       </div>
       <div style={{ flex: 1, minHeight: 0 }}>
         <FlowStudio
@@ -52,7 +76,7 @@ export function TouchStudioHarness({ onEmit, onSelect }: { onEmit?: (g: GraphV2)
           labels={italianLabels}
           layout="canvas"
           touchMode
-          orientation="TB"
+          orientation={orientation}
           onSelectNode={(id) => onSelect?.(id)}
           onGraphChange={(g) => {
             latest.current = g;

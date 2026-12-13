@@ -9,6 +9,7 @@ import {
   applyNodeChanges,
   useReactFlow,
   useStore,
+  useUpdateNodeInternals,
   useStoreApi,
   useViewport,
   type Connection,
@@ -253,6 +254,16 @@ function Studio({
     setSynced({ graph, catalogMap, __overlay });
     setNodes((prev) => syncNodes(graph, catalogMap, __overlay, prev, cache));
   }
+
+  // ---- orientation: handles move (Left/Right <-> Top/Bottom) without the node changing size, so xyflow
+  // would keep the old handle bounds and route the wires out of the sides. Re-measure every node.
+  const updateNodeInternals = useUpdateNodeInternals();
+  const measuredOrientation = useRef(orientation);
+  useEffect(() => {
+    if (measuredOrientation.current === orientation) return;
+    measuredOrientation.current = orientation;
+    updateNodeInternals(nodes.map((n) => n.id));
+  }, [orientation, nodes, updateNodeInternals]);
 
   // ---- edges: derived, with local selection ----
   const [selectedEdges, setSelectedEdges] = useState<Set<string>>(() => new Set());
