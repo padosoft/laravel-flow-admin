@@ -7,6 +7,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## 3.1.1 — 2026-12-13
+
+### Fixed
+
+- **Wires out of the side after an orientation change**: switching `orientation` (`LR` ↔ `TB`) on a mounted Studio moved the ports (Left/Right ↔ Top/Bottom) but xyflow kept the old handle bounds, because the blocks did not change size; wires kept leaving from the sides of the blocks (visible on phones after "arrange the blocks" top to bottom). The Studio now re-measures every block when the orientation changes. Playwright component test with touch emulation (LR → TB → LR, wire ends on their ports).
+
 ## 3.1.0 — 2026-12-12
 
 Touch and canvas-only mode for hosts that embed the Studio in a mobile app (e.g. an Expo DOM component), additive and compatible with 3.0.
