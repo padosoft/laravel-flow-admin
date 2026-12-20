@@ -4,6 +4,7 @@ import { mockupCatalog } from '../fixtures/catalog';
 import { italianLabels } from '../fixtures/italianLabels';
 import { largeGraph } from '../fixtures/large';
 import { mockupStudioGraph } from '../fixtures/mockupStudio';
+import { procedureGroups, proceduresCatalog, proceduresGraph } from '../fixtures/procedures';
 import type { GraphV2 } from '../types';
 import { FlowStudio, type FlowStudioProps } from './FlowStudio';
 
@@ -40,3 +41,9 @@ export const UnknownNode: Story = {
 };
 
 export const Large200: Story = { name: 'Large 200', args: { initial: largeGraph(200) } };
+
+/** 3.2 — Palette sections (When / If / AI / Actions / Response), "New" badges, terminal "Respond" block, field schema editor in the inspector. */
+export const ProceduresPalette: Story = {
+  name: 'Procedures palette (3.2)',
+  args: { catalog: proceduresCatalog, initial: proceduresGraph, paletteGroups: procedureGroups },
+};

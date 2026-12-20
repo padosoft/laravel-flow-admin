@@ -39,7 +39,7 @@ import type { StudioLabels } from '../labels/defaultLabels';
 import { layoutGraph } from '../layout/autoLayout';
 import { buildRunOverlay, type RunOverlay } from '../run/runOverlay';
 import { RefOptionsContext } from '../schema/fieldContext';
-import type { FieldRenderer, GraphConnectionV2, GraphNodeV2, GraphV2, JSONSchema, NodeTypeSchema, ResolveRefOptions, RunView } from '../types';
+import type { FieldRenderer, GraphConnectionV2, GraphNodeV2, GraphV2, JSONSchema, NodeTypeSchema, PaletteGroup, ResolveRefOptions, RunView } from '../types';
 import type { AddNodeOptions, FlowPosition, FlowStudioHandle, StudioCommand, StudioCommandResult, StudioLayout } from './commands';
 import { RenderHookContext, StudioViewContext, type ConnectFrom } from './context';
 import { Inspector } from './Inspector';
@@ -83,6 +83,11 @@ export interface FlowStudioProps {
   historyKey?: string | number;
   /** 3.1 — Imperative handle: add, update, select, fit view, undo/redo, auto-layout. */
   ref?: Ref<FlowStudioHandle>;
+  /**
+   * 3.2 — Palette sections in order (e.g. When / If / AI / Actions / Response): catalog entries
+   * whose `group` is one of these ids go there, the others stay in their category section.
+   */
+  paletteGroups?: PaletteGroup[];
 }
 
 /** Internal extension points (tests, run overlay); not part of the public contract. */
@@ -219,6 +224,7 @@ function Studio({
   onCommandResult,
   historyKey,
   handleRef,
+  paletteGroups,
   __onNodeRender,
   __overlay,
 }: StudioProps) {
@@ -666,7 +672,7 @@ function Studio({
             <Toolbar readOnly={readOnly} canUndo={studio.canUndo} canRedo={studio.canRedo} orientation={orientation} onUndo={studio.undo} onRedo={studio.redo} onLayout={() => void onLayout()} />
           )}
           <div className="fs-studio__body">
-            {readOnly || canvasOnly ? null : <Palette catalog={catalog} onAdd={(type) => void add(type)} />}
+            {readOnly || canvasOnly ? null : <Palette catalog={catalog} groups={paletteGroups} onAdd={(type) => void add(type)} />}
             <div className="fs-canvas" ref={wrapper} aria-label={t('canvas.label')} role="region" onDragOver={onDragOver} onDrop={onDrop}>
               <ReactFlow<StudioFlowNode, StudioFlowEdge>
                 nodes={nodes}

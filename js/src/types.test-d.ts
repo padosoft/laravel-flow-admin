@@ -30,3 +30,17 @@ test('3.1 touch / canvas-only surface (serializable callbacks and commands)', as
   expectTypeOf<Handle['addNode']>().returns.toEqualTypeOf<string | null>();
   expectTypeOf<Handle['getGraph']>().returns.toEqualTypeOf<GraphV2>();
 });
+
+test('3.2 palette sections, badges and field schema editor', () => {
+  type P = import('./index').FlowStudioProps;
+  type Field = import('./index').ParamField;
+  type TypeOption = import('./index').ParamTypeOption;
+  expectTypeOf<P['paletteGroups']>().toEqualTypeOf<import('./index').PaletteGroup[] | undefined>();
+  expectTypeOf<NodeTypeSchema['group']>().toEqualTypeOf<string | undefined>();
+  expectTypeOf<NodeTypeSchema['badge']>().toEqualTypeOf<string | undefined>();
+  expectTypeOf<Field['key']>().toEqualTypeOf<string>();
+  expectTypeOf<Field['options']>().toEqualTypeOf<{ value: string; label: string }[] | undefined>();
+  expectTypeOf<TypeOption['hasOptions']>().toEqualTypeOf<boolean | undefined>();
+  expectTypeOf<typeof import('./index').toJsonSchema>().returns.toEqualTypeOf<import('./index').JSONSchema>();
+  expectTypeOf<typeof import('./index').ParamSchemaField>().toExtend<FieldRenderer>();
+});

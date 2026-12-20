@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent } from 'react';
 import { ConditionsField } from '../conditions/ConditionsField';
 import { useLabels } from '../labels/LabelsContext';
+import { ParamSchemaField } from '../params/ParamSchemaField';
 import type { FieldRenderer, JSONSchema } from '../types';
 import { useField } from './fieldContext';
 
@@ -156,7 +157,7 @@ const Json: FieldRenderer = ({ value, onChange }) => {
 };
 
 /** Builtin field controls, overridable by host renderers with the same name. */
-export const builtinRenderers: Record<'text' | 'textarea' | 'number' | 'boolean' | 'select' | 'multiselect' | 'json' | 'conditions', FieldRenderer> = {
+export const builtinRenderers: Record<'text' | 'textarea' | 'number' | 'boolean' | 'select' | 'multiselect' | 'json' | 'conditions' | 'param-schema', FieldRenderer> = {
   text: Text,
   textarea: Textarea,
   number: NumberInput,
@@ -165,4 +166,5 @@ export const builtinRenderers: Record<'text' | 'textarea' | 'number' | 'boolean'
   multiselect: MultiSelect,
   json: Json,
   conditions: ConditionsField,
+  'param-schema': ParamSchemaField,
 };

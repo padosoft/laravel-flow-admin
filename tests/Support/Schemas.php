@@ -25,12 +25,14 @@ final class Schemas
         ?string $color = null,
         ?array $uiSchema = null,
         ?string $disabledReason = null,
+        ?string $group = null,
+        ?string $badge = null,
     ): NodeTypeSchema {
         return new NodeTypeSchema(
             $type, $category, 'Demo', 'A demo node', 'bolt',
             $inputs ?? [new Port('in', 'Input')],
             $outputs ?? [new Port('out', 'Output')],
-            $configSchema, $color, $uiSchema, $disabledReason,
+            $configSchema, $color, $uiSchema, $disabledReason, $group, $badge,
         );
     }
 }

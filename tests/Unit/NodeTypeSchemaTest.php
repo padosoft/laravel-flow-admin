@@ -39,6 +39,17 @@ final class NodeTypeSchemaTest extends TestCase
     }
 
     #[Test]
+    public function it_serialises_the_palette_group_and_badge_last_only_when_set(): void
+    {
+        $a = Schemas::make(disabledReason: 'Module off', group: 'response', badge: 'new')->toArray();
+        $this->assertSame(['type', 'category', 'label', 'description', 'icon', 'inputs', 'outputs', 'configSchema', 'disabledReason', 'group', 'badge'], array_keys($a));
+        $this->assertSame('response', $a['group']);
+        $this->assertSame('new', $a['badge']);
+        $this->assertArrayNotHasKey('group', Schemas::make()->toArray());
+        $this->assertArrayNotHasKey('badge', Schemas::make()->toArray());
+    }
+
+    #[Test]
     public function it_serialises_an_empty_config_schema_as_a_json_object(): void
     {
         $json = json_encode(Schemas::make(configSchema: [])->toArray(), JSON_THROW_ON_ERROR);

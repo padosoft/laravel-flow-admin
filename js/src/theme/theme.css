@@ -71,6 +71,15 @@
   --fs-icon-size-inspector: 18px;
   --fs-icon-stroke: 2;
   --fs-icon-svg-display: block;
+
+  /* 3.2: badges ("New"), terminal blocks, field schema editor */
+  --fs-entry-badge-bg: var(--fs-brand-50);
+  --fs-entry-badge-ink: var(--fs-brand-ink);
+  --fs-entry-badge-line: var(--fs-brand-200);
+  --fs-node-terminal-edge: 1.5px; /* same as the other edges; set e.g. 4px to mark terminal blocks */
+  --fs-params-row-bg: var(--fs-surface);
+  --fs-params-index-bg: var(--fs-hover);
+  --fs-params-index-ink: var(--fs-ink-2);
 }
 
 /* Dark: on the root itself or on any ancestor (e.g. <html data-fs-theme="dark">). */

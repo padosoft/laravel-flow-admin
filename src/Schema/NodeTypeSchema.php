@@ -19,6 +19,8 @@ final readonly class NodeTypeSchema
      * @param  list<Port>  $outputs
      * @param  array<string, mixed>  $configSchema  JSON Schema of the node config
      * @param  array<string, array<string, mixed>>|null  $uiSchema  field → `{renderer, props?}`; nested object fields by dotted path (`'approver.id'`) or by a nested map (an entry without `renderer`)
+     * @param  string|null  $group  3.2: palette section id (one of the Studio's `paletteGroups`); default the category's section
+     * @param  string|null  $badge  3.2: small badge in the palette and on the block (`'new'` is translated by the Studio)
      */
     public function __construct(
         public string $type,
@@ -32,6 +34,8 @@ final readonly class NodeTypeSchema
         public ?string $color = null,
         public ?array $uiSchema = null,
         public ?string $disabledReason = null,
+        public ?string $group = null,
+        public ?string $badge = null,
     ) {
         if (trim($type) === '') {
             throw new InvalidArgumentException('Node type must not be empty.');
@@ -69,6 +73,14 @@ final readonly class NodeTypeSchema
 
         if ($this->disabledReason !== null) {
             $out['disabledReason'] = $this->disabledReason;
+        }
+
+        if ($this->group !== null) {
+            $out['group'] = $this->group;
+        }
+
+        if ($this->badge !== null) {
+            $out['badge'] = $this->badge;
         }
 
         return $out;

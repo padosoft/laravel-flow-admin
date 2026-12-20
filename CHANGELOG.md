@@ -7,6 +7,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## 3.2.0 — 2026-12-20
+
+Palette sections and a field schema editor for flows launched by hand or on a schedule, additive and compatible with 3.1.
+
+### Added
+
+- **Palette sections (`paletteGroups`)**: the palette follows the host's sections in their order (e.g. When / If / AI / Actions / Response); a catalog entry goes in the section named by its new optional `group`, every other entry stays in its category section. A section can borrow a category's dot colour.
+- **Badges**: optional `badge` on catalog entries, shown next to the entry and on its blocks; `'new'` is the translatable `badge.new` label, any other text is shown as it is.
+- **Entry and terminal blocks**: blocks without inputs get `fs-node--entry`, blocks without outputs (e.g. a response step) get `fs-node--terminal` and draw no output port; `--fs-node-terminal-edge` can thicken their right edge.
+- **New builtin icons**: `request`, `schedule`, `response`, `analyze`, `table`, `export`, with aliases (`clock`, `calendar`, `send`, `reply`, `download`, `chart`, `recipe`, …).
+- **`ParamSchemaEditor`**: accessible editor of a list of typed fields `{key, type, label, required, default, note, options}` with host-provided types and labels, technical name generated from the label (`^[a-z][a-z0-9_]*$`, max 40, unique), configurable maximum (default 12), reorder with focus kept and announced, options as chips, inline validation; `parameters` and `output` variants; themed with the `--fs-*` variables.
+- **`param-schema` inspector control** (`ParamSchemaField`): chosen by `x-widget: 'param-schema'` on a config field or by the uiSchema renderer name; an object field stores the JSON Schema, an array field the field list.
+- **Helpers**: `toJsonSchema` (with or without annotations, the latter for consumers of a closed JSON Schema subset such as a model's structured output), `fromJsonSchema`, `validateParamFields`, `paramKeyFrom`, `sanitizeParamKey`, `defaultParamTypes`, `PARAM_KEY_PATTERN`, `PARAM_KEY_MAX_LENGTH`, `DEFAULT_MAX_PARAM_FIELDS`.
+- Laravel package: `NodeTypeSchema` takes optional `group` and `badge` (serialised only when set).
+- New exported types `PaletteGroup`, `ParamField`, `ParamFieldOption`, `ParamTypeOption`, `ParamSchemaEditorProps`, `ParamFieldError`, `ParamFieldErrorCode`, `ParamSchemaOptions`, `ToJsonSchemaOptions`; new label keys `badge.new` and `paramSchema.*`; new CSS variables `--fs-entry-badge-*`, `--fs-node-terminal-edge`, `--fs-params-*`.
+- Storybook "Params/ParamSchemaEditor" and "Studio/Procedures palette (3.2)"; Playwright component tests (keyboard-only editing, AI output schema, procedures palette with the editor in the inspector).
+
 ## 3.1.1 — 2026-12-13
 
 ### Fixed

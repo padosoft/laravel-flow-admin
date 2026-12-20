@@ -6,6 +6,7 @@ import { useLabels } from '../labels/LabelsContext';
 import { validateConfig } from '../schema/validateConfig';
 import { RenderHookContext, useStudioView } from './context';
 import { Icon } from './Icon';
+import { badgeText } from './Palette';
 
 /** First two short string settings of the node (never a writeOnly one), else the type's description. */
 function summaryOf(description: string, config: Record<string, unknown>, configSchema: JSONSchema | undefined): string {
@@ -43,6 +44,9 @@ function StudioNodeImpl({ id, data, selected }: NodeProps<StudioFlowNode>) {
 
   const classes = ['fs-node', `fs-node--${category}`];
   if (!schema) classes.push('fs-node--unknown');
+  // Entry blocks (no input, e.g. a trigger) and terminal ones (no output, e.g. a response) look distinct.
+  if (schema && inputs.length === 0) classes.push('fs-node--entry');
+  if (schema && outputs.length === 0 && inputs.length > 0) classes.push('fs-node--terminal');
   if (invalid) classes.push('fs-node--invalid');
   if (selected) classes.push('fs-node--selected');
   if (data.status) classes.push(`fs-node--status-${data.status}`);
@@ -67,6 +71,12 @@ function StudioNodeImpl({ id, data, selected }: NodeProps<StudioFlowNode>) {
       <div className="fs-node__cat">
         <Icon name={schema ? schema.icon : 'lock'} category={schema?.category} />
         {schema ? t(`node.category.${category}`) : t('node.unknown')}
+        {schema?.badge ? ' ' : null}
+        {schema?.badge ? (
+          <span className="fs-entry-badge fs-entry-badge--node" data-fs-badge={schema.badge}>
+            {badgeText(schema.badge, t)}
+          </span>
+        ) : null}
       </div>
       <div className="fs-node__title">{schema ? schema.label : node.type}</div>
       {schema ? <div className="fs-node__summary">{summaryOf(schema.description, node.config, schema.configSchema)}</div> : null}

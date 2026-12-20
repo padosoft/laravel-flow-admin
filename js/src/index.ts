@@ -7,6 +7,21 @@ export { defaultLabels } from './labels/defaultLabels';
 export { autoLayout } from './layout/autoLayout';
 export { ConditionBuilder } from './conditions/ConditionBuilder';
 export { RunTimeline } from './run/RunTimeline';
+export { ParamSchemaEditor } from './params/ParamSchemaEditor';
+export type { ParamSchemaEditorProps } from './params/ParamSchemaEditor';
+export { ParamSchemaField } from './params/ParamSchemaField';
+export {
+  DEFAULT_MAX_PARAM_FIELDS,
+  PARAM_KEY_MAX_LENGTH,
+  PARAM_KEY_PATTERN,
+  defaultParamTypes,
+  fromJsonSchema,
+  paramKeyFrom,
+  sanitizeParamKey,
+  toJsonSchema,
+  validateParamFields,
+} from './params/paramSchema';
+export type { ParamFieldError, ParamFieldErrorCode, ParamSchemaOptions, ToJsonSchemaOptions } from './params/paramSchema';
 import { FlowStudio as FlowStudioImpl, type FlowStudioProps } from './studio/FlowStudio';
 
 export type { FlowStudioProps } from './studio/FlowStudio';
@@ -29,6 +44,10 @@ export type {
   NodeCategory,
   NodeStatus,
   NodeTypeSchema,
+  PaletteGroup,
+  ParamField,
+  ParamFieldOption,
+  ParamTypeOption,
   PortSchema,
   RefOption,
   ResolveRefOptions,

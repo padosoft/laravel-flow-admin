@@ -55,6 +55,59 @@ export interface NodeTypeSchema {
   configSchema: JSONSchema;
   uiSchema?: UiSchema;
   disabledReason?: string;
+  /**
+   * 3.2 — Palette section of the entry (an `id` of the `paletteGroups` prop of FlowStudio).
+   * Without it, or with an id that is not listed, the entry goes in the section of its category.
+   */
+  group?: string;
+  /**
+   * 3.2 — Small badge next to the label in the palette and on the block: `'new'` shows the
+   * translatable `badge.new` label, any other text is shown as it is.
+   */
+  badge?: string;
+}
+
+/** 3.2 — One palette section: `id` (matched by `NodeTypeSchema.group`), visible `label`, dot colour of a category. */
+export interface PaletteGroup {
+  id: string;
+  label: string;
+  /** Colour of the section dot; default: the category of its first entry. */
+  category?: NodeCategory;
+}
+
+/** 3.2 — One choosable value of a `ParamField` whose type has options. */
+export interface ParamFieldOption {
+  value: string;
+  label: string;
+}
+
+/**
+ * 3.2 — One field of a parameter (or output) schema, as edited by `ParamSchemaEditor`.
+ * `key` matches `^[a-z][a-z0-9_]*$`; `type` is the `value` of one of the editor's `types`.
+ */
+export interface ParamField {
+  key: string;
+  type: string;
+  label: string;
+  required?: boolean;
+  default?: unknown;
+  note?: string;
+  options?: ParamFieldOption[];
+}
+
+/**
+ * 3.2 — A field type offered by `ParamSchemaEditor` (the host's list, with its own labels).
+ * `schema` is the JSON Schema of a field of this type, used by `toJsonSchema` / `fromJsonSchema`.
+ */
+export interface ParamTypeOption {
+  value: string;
+  label: string;
+  /** JSON Schema of a field of this type (default `{ type: 'string' }`); extra keywords pass through. */
+  schema?: JSONSchema;
+  /** Values picked from the field's `options` (`enum`, or `items.enum` for arrays). */
+  hasOptions?: boolean;
+  /** Control of the default value; inferred from `schema.type` when absent (`none` hides it). */
+  defaultInput?: 'text' | 'number' | 'boolean' | 'none';
 }
 
 export interface GraphNodeV2 {

@@ -113,6 +113,8 @@ final class AutomationsCatalog implements NodeCatalog
 
 The catalog is per user. A stored node whose type is not in the current user's catalog is sent with an empty `config` (it may hold secrets the user cannot see) and is kept unchanged on save; a *new* node of such a type is refused with 422.
 
+Since 3.2 two optional named arguments shape the palette: `group` (the id of one of the Studio's `paletteGroups`, see [Palette sections and badges](#palette-sections-badges-and-entry--terminal-blocks)) and `badge` (`'new'` shows the translated `badge.new`, any other text is shown as it is). Both are serialised only when set.
+
 Optional `RunNodePresenter::present(string $nodeType, array $node): array` receives each node of a run view and may add a `summary` (for example the reason given by an AI decision).
 
 ## The 8 routes
@@ -258,8 +260,9 @@ export function AutomationEditor({ id }: { id: string }) {
 | `onSelectNode` | `(id \| null) => void` | selection callback |
 | `resolveRefOptions` | `(refType, query) => RefOption[] \| Promise<RefOption[]>` | options of `ref` condition fields (see below) |
 | `touchMode`, `layout`, `onGraphChange`, `onRequestAddNode`, `selectedNodeId`, `commands`, `onCommandResult`, `ref` | | 3.1, see [Inside a mobile app / touch mode](#inside-a-mobile-app--touch-mode) |
+| `paletteGroups` | `PaletteGroup[]` | 3.2: palette sections in order (`{id, label, category?}`), see [Palette sections and badges](#palette-sections-badges-and-entry--terminal-blocks) |
 
-Also exported: `ConditionBuilder({fields, value, onChange, renderers?, readOnly?, labels?, resolveRefOptions?})`, `RunTimeline({run, onRetry?, onRerunNode?, labels?})` (retry buttons appear only with the callback, `run.can.retry` and a finished run; return the request's promise from the callback to keep them disabled until it settles), `autoLayout(graph, 'LR' | 'TB')`, `defaultLabels` and the types (`GraphV2`, `NodeTypeSchema`, `ConditionGroup`, `ConditionLeaf`, `ConditionField`, `RefOption`, `ResolveRefOptions`, `RunView`, `StudioLabels`, …).
+Also exported: `ConditionBuilder({fields, value, onChange, renderers?, readOnly?, labels?, resolveRefOptions?})`, `RunTimeline({run, onRetry?, onRerunNode?, labels?})` (retry buttons appear only with the callback, `run.can.retry` and a finished run; return the request's promise from the callback to keep them disabled until it settles), `autoLayout(graph, 'LR' | 'TB')`, `defaultLabels`, since 3.2 `ParamSchemaEditor`, `ParamSchemaField`, `toJsonSchema`, `fromJsonSchema`, `validateParamFields`, `paramKeyFrom`, `sanitizeParamKey`, `defaultParamTypes` (see [Field schema editor](#field-schema-editor-paramschemaeditor)) and the types (`GraphV2`, `NodeTypeSchema`, `ConditionGroup`, `ConditionLeaf`, `ConditionField`, `RefOption`, `ResolveRefOptions`, `RunView`, `StudioLabels`, …).
 
 In read-only views (`readOnly` or `run`) host renderers receive `props.readOnly: true` and their `onChange` is ignored.
 
@@ -322,6 +325,103 @@ Without `layout="canvas"` the full editor adapts to narrow containers too: below
 width with the palette above and the inspector below, and the minimap is hidden. See the Storybook stories
 "Studio/Touch + canvas only" (phone 390×844 and tablet 1194×834).
 
+### Palette sections, badges and entry / terminal blocks
+
+Since 3.2 the palette can follow your own sections instead of the five categories, e.g. *When / If / AI / Actions /
+Response*. Pass the sections in order with `paletteGroups` and put the section id in each catalog entry's `group`:
+
+```tsx
+const paletteGroups: PaletteGroup[] = [
+  { id: 'when', label: t('When'), category: 'trigger' },   // category = colour of the section dot
+  { id: 'if', label: t('If'), category: 'condition' },
+  { id: 'ai', label: 'AI', category: 'ai' },
+  { id: 'actions', label: t('Actions'), category: 'action' },
+  { id: 'response', label: t('Response'), category: 'flow' },
+];
+
+// catalog entries (from your NodeCatalog)
+{ type: 'procedure.on_request', category: 'trigger', group: 'when', badge: 'new', icon: 'request', inputs: [], … }
+{ type: 'procedure.on_schedule', category: 'trigger', group: 'when', badge: 'new', icon: 'schedule', inputs: [], … }
+{ type: 'ai.decide', category: 'ai', group: 'if', … }                   // shown under "If", still painted as AI
+{ type: 'procedure.respond', category: 'flow', group: 'response', badge: 'new', icon: 'response', outputs: [], … }
+
+<FlowStudio catalog={catalog} paletteGroups={paletteGroups} … />
+```
+
+- Sections appear in the order of `paletteGroups`, then the categories in their fixed order for every entry without a
+  listed `group` (an unknown id falls back to the category). A group whose id is a category name (`'condition'`) also
+  takes that category's entries. Empty sections are hidden, search works across all of them.
+- `badge: 'new'` shows the `badge.new` label ("New") next to the entry and on its blocks; any other text is shown as it is.
+- Entry blocks (no inputs, e.g. "on request" and "on schedule" triggers) get `fs-node--entry`; terminal blocks (inputs but
+  no outputs, e.g. a "respond" step) get `fs-node--terminal` and draw no output port. `--fs-node-terminal-edge` (default:
+  the normal border) thickens their right edge, e.g. `.fs-root { --fs-node-terminal-edge: 4px; }`.
+- New builtin icons for these kinds: `request` (aliases `on-request`, `manual`, `launch`), `schedule` (`clock`,
+  `calendar`, `cron`, `timer`), `response` (`send`, `reply`, `respond`), `analyze` (`analysis`, `ai-analyze`), `table`
+  (`recipe`, `chart`, `sheet`), `export` (`download`).
+
+The trigger and the steps stay ordinary catalog entries: nothing in the package knows what a procedure is.
+
+### Field schema editor: `ParamSchemaEditor`
+
+An accessible editor of a list of typed fields, for parameters asked when a flow is launched by hand or for the data an
+AI step must return. Fully controlled, themed with the `--fs-*` variables, every string through `labels`.
+
+```tsx
+import { ParamSchemaEditor, toJsonSchema, type ParamField, type ParamTypeOption } from '@padosoft/flow-studio';
+
+const types: ParamTypeOption[] = [
+  { value: 'person', label: 'Person', schema: { type: 'integer' }, defaultInput: 'none' }, // your own domain types
+  { value: 'month', label: 'Month', schema: { type: 'string', format: 'month' } },
+  { value: 'number', label: 'Number', schema: { type: 'number' } },
+  { value: 'choice', label: 'Choice', schema: { type: 'string' }, hasOptions: true },
+];
+
+const [fields, setFields] = useState<ParamField[]>([]);
+<ParamSchemaEditor value={fields} onChange={setFields} types={types} maxFields={12} aria-label="Parameters" />;
+const schema = toJsonSchema(fields, { types }); // {type: 'object', properties, required?}
+```
+
+| Prop | | |
+|---|---|---|
+| `value` / `onChange` | `ParamField[]` | `{key, type, label, required?, default?, note?, options?}` in order |
+| `types` | `ParamTypeOption[]` | `{value, label, schema?, hasOptions?, defaultInput?}`; default: text, number, yes/no, choice, list, date (labels `paramSchema.type.*`) |
+| `maxFields` | `number` | default 12 |
+| `variant` | `'parameters' \| 'output'` | `parameters` (default): label with a technical name generated from it, required, default value, note. `output`: name typed directly, type, required, description (e.g. the data an AI step returns) |
+| `readOnly`, `labels`, `aria-label`, `id`, `aria-describedby`, `className` | | |
+
+- Keys match `^[a-z][a-z0-9_]*$` (max 40 characters). In `parameters` the key follows the label (`Giorno di inizio` →
+  `giorno_di_inizio`, accents folded, made unique) until the user edits it.
+- Add, remove and reorder with buttons (the focus follows the moved field, moves are announced), options of
+  `hasOptions` types as chips, validation shown next to each input (`paramSchema.error.*`).
+- `toJsonSchema(fields, {types, annotations})`: with `annotations: true` (default) it adds `title`, `description`,
+  `default`, `x-param-type` and `x-enum-labels`; with `false` only the type's keywords, `enum` and `description` (from the
+  note) are written, for consumers that accept a closed subset (e.g. a model's structured output). Fields without a
+  valid, unique key are left out. `fromJsonSchema(schema, {types})` is the inverse (`x-param-type`, else the first type
+  whose schema matches). `validateParamFields`, `paramKeyFrom` and `sanitizeParamKey` are exported too.
+
+**In the inspector.** Mark a config field with `x-widget: 'param-schema'` (or name the renderer `param-schema` in the
+uiSchema) and pass the editor's options as uiSchema `props`. A field of `type: 'object'` stores the JSON Schema object
+(`undefined` while no field is complete); a field of `type: 'array'` stores the `ParamField[]` list (`format` forces either).
+
+```php
+'configSchema' => ['type' => 'object', 'properties' => [
+    'schema' => ['type' => 'object', 'title' => 'Data it returns', 'x-widget' => 'param-schema'],
+]],
+'uiSchema' => ['schema' => ['renderer' => 'param-schema', 'props' => [
+    'variant' => 'output', 'maxFields' => 12, 'types' => [
+        ['value' => 'text', 'label' => 'Text', 'schema' => ['type' => 'string']],
+        ['value' => 'choice', 'label' => 'Choice', 'schema' => ['type' => 'string'], 'hasOptions' => true],
+        ['value' => 'yesno', 'label' => 'Yes / no', 'schema' => ['type' => 'boolean']],
+        ['value' => 'list', 'label' => 'List', 'schema' => ['type' => 'array', 'items' => ['type' => 'string']]],
+        ['value' => 'number', 'label' => 'Number', 'schema' => ['type' => 'number']],
+    ],
+]]],
+```
+
+With `variant: 'output'` the stored schema has no annotations unless `annotations: true`. Hosts with their own inspector
+can reuse the same control: `ParamSchemaField` is the `FieldRenderer`. Storybook: "Params/ParamSchemaEditor" and
+"Studio/Procedures palette (3.2)".
+
 ### Condition fields
 
 The package knows no domain names: every field has a generic type, and references to your own entities are `type: 'ref'` with a free `refType` that only your host understands.
@@ -355,7 +455,7 @@ const resolveRefOptions: ResolveRefOptions = async (refType, query) =>
 
 A `ref` field picks its control in this order: the host renderer named by `renderer`, then a search box backed by `resolveRefOptions`, then chips from static `options`, then a comma-separated ids input.
 
-Builtin field controls: `text`, `textarea`, `number`, `boolean`, `select`, `multiselect`, `json`, `conditions` (a `ConditionBuilder` whose fields come from `uiSchema[field].props.fields`). Without a `uiSchema` entry the JSON schema type decides. `writeOnly` fields render as an empty password input and are sent only when typed.
+Builtin field controls: `text`, `textarea`, `number`, `boolean`, `select`, `multiselect`, `json`, `conditions` (a `ConditionBuilder` whose fields come from `uiSchema[field].props.fields`), `param-schema` (3.2, the field schema editor; also chosen by `x-widget: 'param-schema'`). Without a `uiSchema` entry the JSON schema type decides. `writeOnly` fields render as an empty password input and are sent only when typed.
 
 Fields of nested objects are addressed in `uiSchema` with a dotted path key or with a nested map (an entry without `renderer`); both forms can be mixed, and a dotted key wins on the same field. An entry with `renderer` on an object property renders the whole object with that control.
 
@@ -446,8 +546,15 @@ Import `@padosoft/flow-studio/style.css` once. All colours, fonts and radii are 
 | `--fs-icon-size-inspector` | `18px` |
 | `--fs-icon-stroke` | `2` |
 | `--fs-icon-svg-display` | `block` |
+| `--fs-entry-badge-bg` | `var(--fs-brand-50)` (3.2) |
+| `--fs-entry-badge-ink` | `var(--fs-brand-ink)` (3.2) |
+| `--fs-entry-badge-line` | `var(--fs-brand-200)` (3.2) |
+| `--fs-node-terminal-edge` | `1.5px` (3.2, right edge of blocks without outputs) |
+| `--fs-params-row-bg` | `var(--fs-surface)` (3.2) |
+| `--fs-params-index-bg` | `var(--fs-hover)` (3.2) |
+| `--fs-params-index-ink` | `var(--fs-ink-2)` (3.2) |
 
-Icons are inline SVG (no fonts, no `data:` URIs, so they render under a strict CSP) drawn with `currentColor`. Builtins: `trigger`, `condition`, `action`, `flow`, `ai`, `approval`, `notification` (plus `lock`, `undo`, `redo`, `grid`); a node whose `icon` is not a builtin gets its category's icon, else a neutral fallback. Every icon keeps the `fs-icon fs-icon-{icon}` classes: to use your own, style `.fs-icon-{icon}` and set `--fs-icon-svg-display: none`.
+Icons are inline SVG (no fonts, no `data:` URIs, so they render under a strict CSP) drawn with `currentColor`. Builtins: `trigger`, `condition`, `action`, `flow`, `ai`, `approval`, `notification`, since 3.2 `request`, `schedule`, `response`, `analyze`, `table`, `export` (plus `lock`, `undo`, `redo`, `grid`); a node whose `icon` is not a builtin gets its category's icon, else a neutral fallback. Every icon keeps the `fs-icon fs-icon-{icon}` classes: to use your own, style `.fs-icon-{icon}` and set `--fs-icon-svg-display: none`.
 
 ## Labels
 
@@ -476,6 +583,7 @@ keyword without a label shows `field.invalid`.
 | `node.category.flow` | Flow |
 | `node.unknown` | Unknown block |
 | `node.invalid` | This block has invalid settings |
+| `badge.new` | New |
 | `canvas.label` | Flow canvas |
 | `canvas.hint` | Drag from the palette · Del removes a block |
 | `canvas.zoomIn` | Zoom in |
@@ -536,6 +644,49 @@ keyword without a label shows `field.invalid`.
 | `validation.multipleOf` | Must be a multiple of {multipleOf} |
 | `validation.uniqueItems` | Items must not repeat |
 | `validation.additionalProperties` | Unexpected setting “{additionalProperty}” |
+| `paramSchema.label` | Fields |
+| `paramSchema.empty` | No fields yet |
+| `paramSchema.add` | Add field |
+| `paramSchema.count` | {count} / {max} fields |
+| `paramSchema.max` | At most {max} fields |
+| `paramSchema.field` | Field {index}: {name} |
+| `paramSchema.untitled` | Untitled field |
+| `paramSchema.type` | Type |
+| `paramSchema.fieldLabel` | Label |
+| `paramSchema.key` | Technical name |
+| `paramSchema.keyHint` | Lowercase letters, digits and _, starting with a letter |
+| `paramSchema.name` | Name |
+| `paramSchema.required` | Required |
+| `paramSchema.default` | Default value |
+| `paramSchema.noDefault` | None |
+| `paramSchema.yes` | Yes |
+| `paramSchema.no` | No |
+| `paramSchema.note` | Note |
+| `paramSchema.description` | Description |
+| `paramSchema.options` | Options |
+| `paramSchema.optionNew` | New option |
+| `paramSchema.optionAdd` | Add option |
+| `paramSchema.optionRemove` | Remove option “{label}” |
+| `paramSchema.moveUp` | Move “{name}” up |
+| `paramSchema.moveDown` | Move “{name}” down |
+| `paramSchema.remove` | Remove “{name}” |
+| `paramSchema.moved` | “{name}” moved to position {index} |
+| `paramSchema.removed` | “{name}” removed |
+| `paramSchema.type.text` | Text |
+| `paramSchema.type.number` | Number |
+| `paramSchema.type.boolean` | Yes / no |
+| `paramSchema.type.choice` | Choice |
+| `paramSchema.type.list` | List |
+| `paramSchema.type.date` | Date |
+| `paramSchema.error.keyRequired` | Enter a technical name |
+| `paramSchema.error.keyPattern` | Use lowercase letters, digits and _, starting with a letter |
+| `paramSchema.error.keyDuplicate` | Another field already uses this name |
+| `paramSchema.error.keyTooLong` | At most {max} characters |
+| `paramSchema.error.labelRequired` | Enter a label |
+| `paramSchema.error.typeUnknown` | Choose a type |
+| `paramSchema.error.optionsRequired` | Add at least one option |
+| `paramSchema.error.optionDuplicate` | Options must not repeat |
+| `paramSchema.error.tooMany` | At most {max} fields: remove {extra} |
 | `conditions.label` | Conditions |
 | `conditions.and` | AND |
 | `conditions.or` | OR |

@@ -21,6 +21,7 @@ const typeOf = (s: JSONSchema): string | undefined => (Array.isArray(s.type) ? s
 export function inferRenderer(s: JSONSchema): keyof typeof builtinRenderers | 'object' {
   const type = typeOf(s);
 
+  if (s['x-widget'] === 'param-schema') return 'param-schema';
   if (s.enum) return 'select';
   if (type === 'array' && s.items?.enum) return 'multiselect';
   if (type === 'string') return (s.maxLength ?? 0) > 200 ? 'textarea' : 'text';

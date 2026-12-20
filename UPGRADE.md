@@ -1,5 +1,18 @@
 # Upgrade Guide
 
+## From 3.1 to 3.2
+
+Nothing to change: 3.2 only adds props, catalog fields, exports, labels and CSS variables.
+
+- If you type your translations as the full `StudioLabels` (not `Partial<StudioLabels>`), add the new keys `badge.new`
+  and `paramSchema.*` (see the Labels table in the README), or TypeScript will report them as missing.
+- To use the palette sections, pass `paletteGroups` and set `group` (and optionally `badge`) on your catalog entries;
+  without them the palette is the same as in 3.1.
+- A config field marked `x-widget: 'param-schema'` now opens the field schema editor instead of the JSON textarea.
+- Icon names that used to fall back to the category icon and are now aliases of a new builtin (`clock`, `calendar`,
+  `cron`, `timer`, `send`, `reply`, `respond`, `download`, `chart`, `recipe`, `sheet`, `manual`, `launch`) draw that
+  builtin. Keep the old look with your own `.fs-icon-{name}` style, or use another icon name.
+
 ## From `padosoft/laravel-flow-admin` 2.x to 3.0 (Laravel Flow Studio)
 
 1.0 is a rewrite, not an in-place upgrade. The 2.x Blade/Alpine admin panel is gone: the Laravel package now only exposes a JSON API, and the screens are React components from `@padosoft/flow-studio` that the host mounts in its own pages.

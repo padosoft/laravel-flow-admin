@@ -19,6 +19,12 @@ const PATHS: Record<string, string> = {
   undo: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3',
   redo: 'M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3',
   grid: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  request: 'M9 11V5a1.5 1.5 0 0 1 3 0v5M12 10V4a1.5 1.5 0 0 1 3 0v6M15 10V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2.5-4.3a1.5 1.5 0 0 1 2.6-1.5L6 14V8a1.5 1.5 0 0 1 3 0v3',
+  schedule: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0zM12 7v5l3 2',
+  response: 'M22 2 11 13M22 2l-7 20-4-9-9-4z',
+  analyze: 'M10.5 17a6.5 6.5 0 1 1 0-13 6.5 6.5 0 0 1 0 13zM21 21l-5.6-5.6M10.5 7.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z',
+  table: 'M4 4h16v16H4zM4 9.5h16M4 15h16M10 9.5V20',
+  export: 'M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3',
   fallback: 'M5 5h14v14H5zM12 12h.01',
 };
 
@@ -37,6 +43,22 @@ const ALIASES: Record<string, string> = {
   approve: 'approval',
   bell: 'notification',
   notify: 'notification',
+  'on-request': 'request',
+  manual: 'request',
+  launch: 'request',
+  clock: 'schedule',
+  calendar: 'schedule',
+  cron: 'schedule',
+  timer: 'schedule',
+  send: 'response',
+  reply: 'response',
+  respond: 'response',
+  analysis: 'analyze',
+  'ai-analyze': 'analyze',
+  recipe: 'table',
+  chart: 'table',
+  sheet: 'table',
+  download: 'export',
 };
 
 /** The builtin drawn for `name`: the icon itself, else the category's, else the fallback. */

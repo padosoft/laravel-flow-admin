@@ -235,4 +235,25 @@ describe('FlowStudio', () => {
     expect(screen.getByRole('complementary', { name: 'Blocchi' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Azioni' })).toBeInTheDocument();
   });
+
+  it('3.2: palette sections from paletteGroups, badges on blocks, entry and terminal blocks', () => {
+    const catalog = [
+      schema('on.request', { category: 'trigger', label: 'On request', icon: 'request', inputs: [], group: 'when', badge: 'new' }),
+      schema('respond', { category: 'flow', label: 'Respond', icon: 'response', outputs: [], group: 'response', badge: 'new' }),
+      schema('notify', { category: 'action', label: 'Notify' }),
+    ];
+    const g = graphOf([['t', 'on.request'], ['n', 'notify'], ['r', 'respond']], [wire('t', 'out', 'n', 'in'), wire('n', 'out', 'r', 'in')]);
+    render(
+      <div style={{ width: 1200, height: 800 }}>
+        <FlowStudio catalog={catalog} value={g} onChange={vi.fn()} paletteGroups={[{ id: 'when', label: 'When' }, { id: 'response', label: 'Response' }]} labels={{ 'badge.new': 'Nuovo' }} />
+      </div>,
+    );
+    const palette = screen.getByRole('complementary', { name: 'Blocks' });
+    expect(within(palette).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['When', 'Response', 'Actions']);
+    expect(within(node('t')).getByText('Nuovo')).toBeInTheDocument();
+    expect(node('t').className).toContain('fs-node--entry');
+    expect(node('r').className).toContain('fs-node--terminal');
+    expect(node('n').className).not.toMatch(/fs-node--(entry|terminal)/);
+    expect(node('r').querySelector('.react-flow__handle.source')).toBeNull();
+  });
 });
