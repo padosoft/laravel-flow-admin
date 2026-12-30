@@ -15,6 +15,7 @@ The host application owns authentication, authorization, the node catalog and th
 
 - PHP 8.5, Laravel 13, `padosoft/laravel-flow` ^3.0 with persistence enabled (`LARAVEL_FLOW_PERSISTENCE_ENABLED=true`) for runs, retry and re-run.
 - React 19 and `react-dom` 19 (peer dependencies of the npm package).
+- laravel-flow 3.2 embedded mode is supported: see [Embedded mode](#embedded-mode-laravel-flow-32).
 
 ## Install the Laravel package
 
@@ -203,6 +204,20 @@ Route::prefix('{tenant}/api/v1/studio')
 ```
 
 The route names keep the `flow-studio.` part (`api.v1.flow-studio.catalog`), so the JSON error shape still applies.
+
+### Embedded mode (laravel-flow 3.2)
+
+Studio 3.x reads runs through the core `RunRepository` and `RunNodeRepository`, which the container resolves from the bound `FlowStore`. It does not query `flow_*` tables and does not use `FlowDashboardReadModel`. With `persistence.mode=owned` (the default) nothing changes.
+
+With `persistence.mode=embedded`:
+
+- Keep the Flow tables and publish `laravel-flow-embedded-migrations`, **or** bind a host `FlowStore` whose `runs()` / `runNodes()` return the same record shapes. Binding only `RunRepository` is not enough for retry: the engine writes through `FlowStore`.
+- Enter the current tenant **before** the Studio request (middleware that sets the core `TenantStamp`, and on PostgreSQL the RLS GUC). `RunRepository::find()` is tenant-scoped; a missing tenant or another tenant's id is a 404. The Studio never calls `SystemRunLookup` and never uses `embedded.system_connection` (`BYPASSRLS` stays reserved for the timer sweeper).
+- Retry and re-run go through `FlowEngine`, which loads the source run with the same tenant-scoped `find()`. A retry started in tenant A is stamped for A and is invisible to tenant B.
+- Cancel, approval resume and host-gate resume are not Studio routes. Call the core APIs (`cancelRun`, `resumeFromHostGate`, …) inside the same tenant context.
+- Definition read / draft / publish still use `DefinitionRepository` on `laravel-flow.default_storage`. Flow 3.2 does not put `tenant_key` on `flow_definitions`.
+
+CI covers Flow 3.1 and 3.2 on SQLite, plus a PostgreSQL job that runs the embedded Studio reads under `FORCE ROW LEVEL SECURITY`.
 
 ## Install the npm package
 

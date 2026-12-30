@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+
+- Compatibility with `padosoft/laravel-flow` 3.2 embedded mode: run reads go through the bound `FlowStore` repositories and the current tenant; retry and re-run stay inside that tenant. Owned-mode hosts keep `^3.0`. SQLite tests, a CI matrix against Flow 3.1 and 3.2, and a PostgreSQL job with row security.
+
 ## 3.2.0 — 2026-12-20
 
 Palette sections and a field schema editor for flows launched by hand or on a schedule, additive and compatible with 3.1.

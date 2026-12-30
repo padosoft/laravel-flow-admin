@@ -16,7 +16,11 @@ concurrency:
 jobs:
   php:
     runs-on: ubuntu-latest
-    name: PHP 8.5 / Laravel 13
+    name: PHP 8.5 / Laravel 13 / Flow ${{ matrix.laravel-flow }}
+    strategy:
+      fail-fast: false
+      matrix:
+        laravel-flow: ['3.1.*', '3.2.*']
     defaults:
       run:
         working-directory: laravel-flow-admin
@@ -34,9 +38,63 @@ jobs:
 
       - run: composer validate --strict --no-check-publish
       - run: composer update --no-interaction --no-progress --prefer-dist
+      - run: composer update "padosoft/laravel-flow:${{ matrix.laravel-flow }}" --with-dependencies --no-interaction --no-progress --prefer-dist
       - run: composer format:test
       - run: composer analyse
       - run: composer test
+
+  php-embedded-rls:
+    runs-on: ubuntu-latest
+    name: PHP 8.5 / Flow 3.2 / PostgreSQL RLS
+    defaults:
+      run:
+        working-directory: laravel-flow-admin
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: flow_admin
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: laravel-flow-admin
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, pdo, pdo_pgsql, pgsql, intl
+          coverage: none
+          tools: composer:v2
+
+      - run: composer update --no-interaction --no-progress --prefer-dist
+      - run: composer update "padosoft/laravel-flow:3.2.*" --with-dependencies --no-interaction --no-progress --prefer-dist
+      - name: App role without BYPASSRLS
+        env:
+          PGPASSWORD: postgres
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+          psql -h 127.0.0.1 -U postgres -d flow_admin -c "CREATE USER flow_app WITH PASSWORD 'flow_app' NOSUPERUSER NOBYPASSRLS;"
+          psql -h 127.0.0.1 -U postgres -d flow_admin -c "GRANT ALL ON SCHEMA public TO flow_app;"
+          psql -h 127.0.0.1 -U postgres -d flow_admin -c "ALTER DATABASE flow_admin OWNER TO flow_app;"
+          psql -h 127.0.0.1 -U postgres -d flow_admin -c "GRANT CREATE ON SCHEMA public TO flow_app;"
+      - run: vendor/bin/phpunit tests/Feature/EmbeddedModePostgresRlsTest.php
+        env:
+          LARAVEL_FLOW_ADMIN_PGSQL: '1'
+          DB_HOST: 127.0.0.1
+          DB_PORT: 5432
+          DB_DATABASE: flow_admin
+          DB_USERNAME: flow_app
+          DB_PASSWORD: flow_app
 
   js:
     runs-on: ubuntu-latest
