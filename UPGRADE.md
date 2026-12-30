@@ -1,5 +1,9 @@
 # Upgrade Guide
 
+## From 3.2 to 3.2.1
+
+Nothing to change on the owned store. Hosts that turn on laravel-flow 3.2 embedded mode must enter the tenant before each Studio request and bind `FlowStore` when runs do not live on the Flow tables. See the README section "Embedded mode (laravel-flow 3.2)".
+
 ## From 3.1 to 3.2
 
 Nothing to change: 3.2 only adds props, catalog fields, exports, labels and CSS variables.

@@ -79,4 +79,14 @@ final class SecurityTest extends TestCase
             }
         }
     }
+
+    #[Test]
+    public function run_reads_never_bypass_the_bound_repositories(): void
+    {
+        foreach ($this->sources() as $path => $code) {
+            foreach (['FlowDashboardReadModel', 'findForSystem', 'system_connection', 'SystemRunLookup'] as $needle) {
+                $this->assertStringNotContainsString($needle, $code, $path);
+            }
+        }
+    }
 }
